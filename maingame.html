@@ -1,0 +1,5192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>AI HOUSE — SEASON 01</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --bg2: #0f0f0f;
+      --bg3: #141414;
+      --bg4: #1a1a1a;
+      --border: #2a2a2a;
+      --border2: #3a3a3a;
+      --yellow: #FFE500;
+      --red: #FF2D2D;
+      --green: #00FF88;
+      --text: #F0F0F0;
+      --text2: #888888;
+      --text3: #444444;
+
+      --a-star: #FF6B00;
+      --bfs: #00CFFF;
+      --dfs: #FF2D2D;
+      --hill: #00FF88;
+      --minimax: #FFE500;
+      --genetic: #FF00AA;
+      --ucs: #C084FC;
+      --bibfs: #FF9900;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow Condensed', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      cursor: crosshair;
+    }
+
+    /* FONTS */
+    .bebas {
+      font-family: 'Bebas Neue', sans-serif;
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace;
+    }
+
+    .barlow {
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    /* CRT OVERLAY */
+    .crt {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      background-size: 100% 3px, 4px 100%;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* GRID BG */
+    .grid-bg {
+      background-image: linear-gradient(to right, #111 1px, transparent 1px),
+        linear-gradient(to bottom, #111 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* SCREENS */
+    .screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* FLASH TRANSITION */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9996;
+      pointer-events: none;
+      background: #fff;
+      opacity: 0;
+      transition: none;
+    }
+
+    /* ==================== SCREEN 1: INTRO ==================== */
+    #screen-intro {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bracket {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-color: #2a2a2a;
+    }
+
+    .bracket-tl {
+      top: 32px;
+      left: 32px;
+      border-top: 2px solid;
+      border-left: 2px solid;
+    }
+
+    .bracket-tr {
+      top: 32px;
+      right: 32px;
+      border-top: 2px solid;
+      border-right: 2px solid;
+    }
+
+    .bracket-bl {
+      bottom: 80px;
+      left: 32px;
+      border-bottom: 2px solid;
+      border-left: 2px solid;
+    }
+
+    .bracket-br {
+      bottom: 80px;
+      right: 32px;
+      border-bottom: 2px solid;
+      border-right: 2px solid;
+    }
+
+    .intro-meta {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #333;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .intro-meta-br {
+      position: absolute;
+      bottom: 90px;
+      right: 32px;
+      text-align: right;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    .intro-meta-bl {
+      position: absolute;
+      bottom: 90px;
+      left: 32px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    .episode-badge {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 3px;
+      padding: 3px 14px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .intro-title {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      line-height: 0.85;
+      margin-bottom: 16px;
+    }
+
+    .intro-ai {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(80px, 12vw, 140px);
+      color: #F0F0F0;
+      letter-spacing: 4px;
+    }
+
+    .intro-house-wrap {
+      border: 2px solid var(--yellow);
+      padding: 0 20px;
+      margin-left: 8px;
+    }
+
+    .intro-house {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(80px, 12vw, 140px);
+      color: var(--yellow);
+      letter-spacing: 4px;
+    }
+
+    .intro-stats {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .btn-start {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 4px;
+      padding: 14px 56px;
+      border: none;
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+      border: 2px solid var(--yellow);
+    }
+
+    .btn-start:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    .ticker-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      border-top: 1px solid #1e1e1e;
+      background: #0a0a0a;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .ticker-inner {
+      white-space: nowrap;
+      display: inline-block;
+      animation: ticker 30s linear infinite;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: #2a2a2a;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes ticker {
+      0% {
+        transform: translateX(100vw);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* Intro animations */
+    @keyframes slam-left {
+      from {
+        transform: translateX(-40px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slam-right {
+      from {
+        transform: translateX(40px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes snap-in {
+      from {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .intro-anim-ai {
+      animation: slam-left 120ms ease-out both;
+      animation-delay: 400ms;
+    }
+
+    .intro-anim-house {
+      animation: slam-right 120ms ease-out both;
+      animation-delay: 520ms;
+    }
+
+    .intro-anim-stats {
+      animation: fade-up 200ms ease-out both;
+      animation-delay: 700ms;
+    }
+
+    .intro-anim-btn {
+      animation: snap-in 80ms ease-out both;
+      animation-delay: 900ms;
+    }
+
+    /* ==================== SCREEN 2: COMMAND CENTER ==================== */
+    #screen-main {
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    .cmd-header {
+      height: 56px;
+      background: var(--bg2);
+      border-bottom: 2px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+
+    .cmd-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--yellow);
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.2;
+      }
+    }
+
+    .cmd-round {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      color: var(--text3);
+      letter-spacing: 3px;
+    }
+
+    .cmd-round-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      color: var(--yellow);
+      line-height: 1;
+    }
+
+    .cmd-round-total {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      color: var(--text3);
+      line-height: 1;
+    }
+
+    .cmd-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .active-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    .save-token {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--yellow);
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border: 1px solid var(--yellow);
+    }
+
+    .save-token.used {
+      color: var(--text3);
+      border-color: var(--text3);
+      text-decoration: line-through;
+    }
+
+    .live-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* BODY */
+    .cmd-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar-left {
+      width: 220px;
+      background: var(--bg2);
+      border-right: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--text3);
+      letter-spacing: 4px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e1e1e;
+    }
+
+    .roster-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .roster-list::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .roster-list::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .roster-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    .agent-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      height: 52px;
+      border-bottom: 1px solid #141414;
+      transition: background 80ms;
+      cursor: default;
+      position: relative;
+    }
+
+    .agent-row:hover {
+      background: var(--bg3);
+    }
+
+    .agent-row.active {
+      background: var(--bg3);
+    }
+
+    .agent-row.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--agent-color, var(--yellow));
+    }
+
+    .agent-row.solving::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--agent-color, var(--yellow));
+      animation: pulse-border 0.8s infinite;
+    }
+
+    @keyframes pulse-border {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .agent-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 10px;
+      color: #080808;
+      font-weight: 900;
+    }
+
+    .agent-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .agent-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .agent-score {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--agent-color, var(--yellow));
+    }
+
+    .agent-rank {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+    }
+
+    .agent-row.eliminated {
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
+    .agent-row.eliminated .agent-name {
+      text-decoration: line-through;
+      color: var(--text3);
+    }
+
+    .eliminated-x {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    /* CENTER STAGE */
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .task-banner {
+      height: 48px;
+      background: var(--bg2);
+      border-bottom: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+    }
+
+    .task-name {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .task-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 3px;
+    }
+
+    .task-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .task-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      color: var(--text3);
+      border: 1px solid #2a2a2a;
+      padding: 2px 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* VISUALIZER */
+    .visualizer-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #1e1e1e;
+      margin: 8px;
+      background: #050510;
+    }
+
+    .viz-label {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 10;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .viz-cursor {
+      animation: blink 530ms infinite;
+    }
+
+    .viz-agent-name {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 10;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .viz-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #1a1a1a;
+      z-index: 10;
+    }
+
+    .viz-progress-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 200ms linear;
+    }
+
+    #maze-canvas,
+    #puzzle-canvas,
+    #game-canvas,
+    #peak-canvas,
+    #graph-canvas,
+    #delivery-canvas,
+    #gauntlet-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* CONTROL STRIP */
+    .control-strip {
+      height: 52px;
+      background: var(--bg2);
+      border-top: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .control-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-run {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      padding: 8px 24px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+    }
+
+    .btn-run:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--text2);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 80ms;
+      display: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg4);
+    }
+
+    .btn-secondary.visible {
+      display: block;
+    }
+
+    .btn-next {
+      background: var(--text);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 7px 20px;
+      border: 2px solid var(--text);
+      cursor: pointer;
+      transition: border-color 800ms;
+      display: none;
+    }
+
+    .btn-next.visible {
+      display: block;
+      animation: pulse-next 800ms infinite;
+    }
+
+    @keyframes pulse-next {
+
+      0%,
+      100% {
+        border-color: var(--text);
+      }
+
+      50% {
+        border-color: var(--yellow);
+      }
+    }
+
+    .speed-controls {
+      display: flex;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      width: 32px;
+      height: 28px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--text3);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 80ms;
+    }
+
+    .speed-btn.active {
+      background: var(--bg4);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .speed-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 2px;
+    }
+
+    /* RIGHT SIDEBAR */
+    .sidebar-right {
+      width: 260px;
+      background: var(--bg2);
+      border-left: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .stats-block {
+      border-bottom: 1px solid #1e1e1e;
+      padding: 12px 16px;
+    }
+
+    .stats-block-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--text3);
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #141414;
+    }
+
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;
+      transition: color 80ms;
+    }
+
+    .stat-value.flicker {
+      animation: flicker-val 180ms ease;
+    }
+
+    @keyframes flicker-val {
+
+      0%,
+      100% {
+        color: inherit;
+      }
+
+      33% {
+        color: #444;
+      }
+
+      66% {
+        color: inherit;
+      }
+    }
+
+    .leaderboard-block {
+      flex: 1;
+      padding: 12px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .leaderboard-block::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid #141414;
+      transition: transform 200ms ease-in;
+    }
+
+    .lb-rank {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text3);
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    .lb-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+    }
+
+    .lb-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      flex: 1;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-score {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+    }
+
+    .lb-change {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      animation: fade-change 1.5s ease forwards;
+    }
+
+    @keyframes fade-change {
+
+      0%,
+      70% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .lb-up {
+      color: var(--green);
+    }
+
+    .lb-down {
+      color: var(--red);
+    }
+
+    .danger-block {
+      background: rgba(255, 45, 45, 0.06);
+      border-top: 2px solid var(--red);
+      padding: 10px 16px;
+    }
+
+    .danger-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--red);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .danger-cursor {
+      color: var(--red);
+      animation: blink 530ms infinite;
+    }
+
+    .danger-agent {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--red);
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 45, 45, 0.2);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .audience-bar-wrap {
+      margin-top: 4px;
+      height: 4px;
+      background: #1a1a1a;
+    }
+
+    .audience-bar-fill {
+      height: 100%;
+      background: var(--red);
+      transition: width 1s ease;
+    }
+
+    /* STATUS BAR */
+    .status-bar {
+      height: 24px;
+      background: var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #080808;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* ==================== SCREEN 3: RESULTS ==================== */
+    #screen-results {
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 40px;
+    }
+
+    #screen-results::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #screen-results::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    #screen-results::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    .results-header {
+      margin-bottom: 12px;
+    }
+
+    .results-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      color: var(--text);
+      letter-spacing: 3px;
+    }
+
+    .results-divider {
+      height: 2px;
+      background: var(--yellow);
+      margin-bottom: 24px;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+    }
+
+    .results-table th {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 3px;
+      text-align: left;
+      padding: 10px 16px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .results-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #141414;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+    }
+
+    .results-table tr {
+      opacity: 0;
+      transform: translateX(20px);
+      transition: opacity 150ms, transform 150ms;
+      border-left: 3px solid transparent;
+    }
+
+    .results-table tr.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .results-table tr.rank1 {
+      border-left-color: var(--yellow);
+    }
+
+    .results-table tr.rank2,
+    .results-table tr.rank3 {
+      border-left-color: #F0F0F0;
+    }
+
+    .results-table tr.eliminated-row {
+      border-left-color: var(--red);
+      background: rgba(255, 45, 45, 0.06);
+      animation: pulse-red 1.5s infinite;
+    }
+
+    .results-table tr.danger-row {
+      border-left-color: var(--red);
+      background: rgba(255, 45, 45, 0.03);
+    }
+
+    @keyframes pulse-red {
+
+      0%,
+      100% {
+        border-left-color: var(--red);
+      }
+
+      50% {
+        border-left-color: rgba(255, 45, 45, 0.3);
+      }
+    }
+
+    .rank-gold {
+      color: var(--yellow);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+    }
+
+    .rank-danger {
+      color: var(--red);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    .agent-color-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+    }
+
+    /* Danger Zone Section */
+    .danger-section {
+      margin-top: 20px;
+    }
+
+    .danger-section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--red);
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+
+    .vote-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .vote-item {
+      display: block;
+    }
+
+    .vote-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+
+    .vote-label span:last-child {
+      color: var(--yellow);
+    }
+
+    .vote-bar {
+      height: 24px;
+      border: 1px solid rgba(255, 229, 0, 0.2);
+      background: rgba(255, 229, 0, 0.05);
+      position: relative;
+    }
+
+    .vote-bar-fill {
+      height: 100%;
+      background: var(--yellow);
+      transition: width 1.5s ease;
+      width: 0;
+    }
+
+    .calculating {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calc-progress {
+      flex: 1;
+      height: 4px;
+      background: #1a1a1a;
+    }
+
+    .calc-progress-fill {
+      height: 100%;
+      background: var(--red);
+      transition: width 1.5s linear;
+      width: 0;
+    }
+
+    .save-token-btn {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn-save {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 14px 40px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+    }
+
+    .btn-save:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    .btn-save.hidden {
+      display: none;
+    }
+
+    .btn-save:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .btn-continue-results {
+      display: block;
+      margin: 30px auto 0;
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 14px 40px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+    }
+
+    .btn-continue-results:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    /* Save Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      padding: 40px;
+      max-width: 420px;
+      width: 90%;
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      color: var(--text);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+
+    .modal-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 28px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-confirm {
+      flex: 1;
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      padding: 12px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: transparent;
+      color: var(--text2);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 80ms;
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--text2);
+    }
+
+    /* ==================== SCREEN 4: ELIMINATION ==================== */
+    #screen-elimination {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .red-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(255, 45, 45, 0.1) 100%);
+    }
+
+    .tribunal-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--red);
+      letter-spacing: 6px;
+      margin-bottom: 12px;
+      opacity: 0;
+      animation: fade-up 300ms ease forwards;
+      animation-delay: 100ms;
+    }
+
+    .house-spoken {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(32px, 5vw, 60px);
+      color: var(--text);
+      letter-spacing: 3px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fade-up 300ms ease forwards;
+      animation-delay: 400ms;
+    }
+
+    .elim-divider {
+      width: 200px;
+      height: 1px;
+      background: #2a2a2a;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fade-up 200ms ease forwards;
+      animation-delay: 600ms;
+    }
+
+    .elim-block {
+      position: relative;
+      width: min(400px, 85vw);
+      padding: 24px 32px;
+      border: 2px solid var(--red);
+      background: rgba(255, 45, 45, 0.05);
+      opacity: 0;
+      animation: snap-in 200ms ease forwards;
+      animation-delay: 800ms;
+    }
+
+    .elim-designation {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      color: #555;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .elim-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(32px, 6vw, 56px);
+      letter-spacing: 3px;
+      color: var(--text);
+    }
+
+    .elim-stamp {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transform: rotate(-8deg);
+      opacity: 0;
+    }
+
+    .elim-stamp-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 8vw, 80px);
+      color: rgba(255, 45, 45, 0.85);
+      border: 8px solid rgba(255, 45, 45, 0.85);
+      padding: 4px 16px;
+      letter-spacing: 4px;
+      white-space: nowrap;
+    }
+
+    .elim-stamp.active {
+      animation: stamp-in 100ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    @keyframes stamp-in {
+      from {
+        opacity: 0;
+        transform: rotate(-8deg) scale(1.4);
+      }
+
+      to {
+        opacity: 1;
+        transform: rotate(-8deg) scale(1);
+      }
+    }
+
+    .elim-block.gray {
+      filter: grayscale(1) brightness(0.5);
+      transition: filter 800ms;
+    }
+
+    .elim-stats {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      color: var(--text3);
+      margin-top: 28px;
+      letter-spacing: 1px;
+      opacity: 0;
+      animation: fade-up 300ms ease forwards;
+      animation-delay: 1800ms;
+    }
+
+    .elim-farewell {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px;
+      color: #333;
+      font-style: italic;
+      margin-top: 12px;
+      text-align: center;
+      max-width: 360px;
+      opacity: 0;
+      animation: fade-up 300ms ease forwards;
+      animation-delay: 2100ms;
+    }
+
+    /* Secret room twist */
+    .secret-room-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .secret-room-overlay.active {
+      display: flex;
+    }
+
+    .glitch-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--yellow);
+      animation: glitch-sweep 200ms ease forwards;
+    }
+
+    @keyframes glitch-sweep {
+      from {
+        top: 0;
+      }
+
+      to {
+        top: 100%;
+      }
+    }
+
+    .transmission-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--yellow);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: flicker-text 100ms step-end 5;
+    }
+
+    @keyframes flicker-text {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .bigg-boss-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 5vw, 48px);
+      color: var(--yellow);
+      letter-spacing: 4px;
+      animation: slam-left 150ms ease forwards;
+    }
+
+    .secret-badge {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      letter-spacing: 3px;
+      padding: 6px 20px;
+    }
+
+    .btn-continue-elim {
+      margin-top: 40px;
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 14px 40px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .btn-continue-elim.visible {
+      opacity: 1;
+      pointer-events: all;
+      animation: fade-up 200ms ease forwards;
+    }
+
+    .btn-continue-elim:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    /* ==================== SCREEN 5: WINNER ==================== */
+    #screen-winner {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .winner-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .winner-season {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      animation: fade-up 400ms ease forwards;
+    }
+
+    .winner-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 12vw, 120px);
+      color: var(--yellow);
+      letter-spacing: 6px;
+      line-height: 0.9;
+      margin-bottom: 8px;
+      animation: slam-right 200ms ease forwards;
+    }
+
+    .winner-divider {
+      width: 100%;
+      height: 3px;
+      background: var(--yellow);
+      margin-bottom: 24px;
+      animation: fade-up 300ms ease forwards;
+      animation-delay: 200ms;
+    }
+
+    .winner-card {
+      border: 3px solid;
+      padding: 20px 36px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      width: min(480px, 90vw);
+      margin-bottom: 28px;
+      animation: snap-in 200ms ease forwards;
+      animation-delay: 400ms;
+    }
+
+    .trophy-shape {
+      width: 50px;
+      height: 64px;
+      flex-shrink: 0;
+      background: var(--yellow);
+      clip-path: polygon(10% 0%, 90% 0%, 90% 55%, 70% 72%, 70% 85%, 85% 85%, 85% 100%, 15% 100%, 15% 85%, 30% 85%, 30% 72%, 10% 55%);
+    }
+
+    .winner-info {
+      text-align: left;
+    }
+
+    .winner-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .winner-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: 3px;
+      line-height: 1;
+    }
+
+    .winner-score {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    .winner-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: min(600px, 90vw);
+      margin-bottom: 28px;
+      animation: fade-up 400ms ease forwards;
+      animation-delay: 600ms;
+    }
+
+    .winner-stat {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .winner-stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .winner-stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .journey-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fade-up 400ms ease forwards;
+      animation-delay: 800ms;
+    }
+
+    .journey-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+    }
+
+    .journey-round {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px;
+      color: var(--text3);
+    }
+
+    .journey-rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+    }
+
+    .journey-node.best {
+      border-color: var(--yellow);
+      background: rgba(255, 229, 0, 0.06);
+    }
+
+    .btn-play-again {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 4px;
+      padding: 14px 48px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+      animation: fade-up 400ms ease forwards;
+      animation-delay: 1000ms;
+    }
+
+    .btn-play-again:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    /* ==================== ANIMATIONS ==================== */
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      15% {
+        transform: translateX(-8px);
+      }
+
+      30% {
+        transform: translateX(8px);
+      }
+
+      45% {
+        transform: translateX(-6px);
+      }
+
+      60% {
+        transform: translateX(6px);
+      }
+
+      75% {
+        transform: translateX(-4px);
+      }
+
+      90% {
+        transform: translateX(4px);
+      }
+    }
+
+    .shake {
+      animation: shake 400ms ease;
+    }
+
+    @keyframes row-flash {
+
+      0%,
+      100% {
+        background: rgba(255, 45, 45, 0.0);
+      }
+
+      50% {
+        background: rgba(255, 45, 45, 0.15);
+      }
+    }
+
+    .row-flash {
+      animation: row-flash 100ms steps(1) 3;
+    }
+
+    /* ==================== SCREEN 0: SETUP ==================== */
+    #screen-setup {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding: 32px 20px 40px;
+    }
+
+    #screen-setup::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    #screen-setup::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    .setup-header {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .setup-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .setup-season {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 2px;
+    }
+
+    .setup-name-section {
+      width: 100%;
+      max-width: 980px;
+      margin-bottom: 32px;
+    }
+
+    .setup-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      color: var(--text3);
+      letter-spacing: 5px;
+      margin-bottom: 10px;
+    }
+
+    .setup-name-input {
+      width: 100%;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 6px;
+      padding: 14px 20px;
+      outline: none;
+      text-transform: uppercase;
+      transition: border-color 150ms;
+    }
+
+    .setup-name-input::placeholder {
+      color: var(--text3);
+    }
+
+    .setup-name-input:focus {
+      border-color: var(--yellow);
+    }
+
+    .setup-name-input.has-value {
+      border-color: var(--border2);
+    }
+
+    .setup-algo-section {
+      width: 100%;
+      max-width: 980px;
+      margin-bottom: 28px;
+    }
+
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media(max-width:900px) {
+      .algo-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .algo-card {
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      padding: 16px 14px;
+      cursor: pointer;
+      transition: border-color 120ms, background 120ms;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .algo-card:hover {
+      border-color: var(--border2);
+      background: var(--bg3);
+    }
+
+    .algo-card.selected {
+      background: var(--bg3);
+    }
+
+    .algo-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--card-color, var(--yellow));
+    }
+
+    .algo-card-glow {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 200ms;
+    }
+
+    .algo-card.selected .algo-card-glow {
+      opacity: 1;
+    }
+
+    .algo-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .algo-card-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: #080808;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .algo-bot-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .algo-short-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 1px;
+    }
+
+    .algo-desc {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      line-height: 1.4;
+    }
+
+    .algo-card-preview {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      margin-top: 4px;
+      letter-spacing: 1px;
+      min-height: 12px;
+      transition: color 200ms;
+    }
+
+    .setup-enter-btn {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 5px;
+      padding: 16px 60px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: background 80ms, color 80ms;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .setup-enter-btn.ready {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .setup-enter-btn.ready:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    /* ==================== SCREEN 1.5: STRATEGY ==================== */
+    #screen-strategy {
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .strategy-header {
+      height: 52px;
+      background: var(--bg2);
+      border-bottom: 2px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .strategy-round-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--text3);
+      letter-spacing: 4px;
+    }
+
+    .strategy-round-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--yellow);
+    }
+
+    .strategy-task-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      color: var(--text3);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .strategy-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .strategy-left {
+      width: 320px;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-right: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 24px;
+      gap: 20px;
+    }
+
+    .strategy-task-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      color: var(--text);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .strategy-task-desc {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .strategy-hint {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 1px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      line-height: 1.8;
+    }
+
+    .strategy-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .strategy-prompt {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      color: var(--text3);
+      letter-spacing: 5px;
+      margin-bottom: 4px;
+    }
+
+    .strategy-cards {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .strategy-card {
+      flex: 1;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: border-color 120ms, background 120ms;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .strategy-card:hover {
+      border-color: var(--border2);
+      background: var(--bg3);
+    }
+
+    .strategy-card.selected {
+      border-color: var(--user-color, var(--yellow));
+      background: var(--bg3);
+    }
+
+    .strategy-card-letter {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 3px;
+    }
+
+    .strategy-card-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+
+    .strategy-card-desc {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.4;
+    }
+
+    .btn-lock {
+      background: transparent;
+      color: var(--text3);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 4px;
+      padding: 12px 40px;
+      border: 2px solid var(--border);
+      cursor: default;
+      opacity: 0.4;
+      transition: all 120ms;
+    }
+
+    .btn-lock.ready {
+      color: var(--yellow);
+      border-color: var(--yellow);
+      cursor: pointer;
+      opacity: 1;
+      animation: pulse-next 800ms infinite;
+    }
+
+    .btn-lock.ready:hover {
+      background: var(--yellow);
+      color: #080808;
+    }
+
+    .strategy-right {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-left: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .strategy-bots-header {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      color: var(--text3);
+      letter-spacing: 4px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e1e1e;
+    }
+
+    .strategy-bot-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .strategy-bot-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #141414;
+    }
+
+    .strategy-bot-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .strategy-bot-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      flex: 1;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strategy-bot-status {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 1px;
+      transition: color 300ms;
+    }
+
+    .strategy-bot-status.thinking {
+      color: var(--yellow);
+      animation: blink 600ms infinite;
+    }
+
+    .strategy-bot-status.locked {
+      color: var(--green);
+      animation: none;
+    }
+
+    /* ==================== SCREEN 3.5: ELIM CHECK ==================== */
+    #screen-elim-check {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .elim-check-red {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(255, 45, 45, 0.12) 100%);
+      animation: elim-pulse 1.5s infinite;
+    }
+
+    @keyframes elim-pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .elim-check-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      z-index: 2;
+      padding: 20px;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .elim-check-alert {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--red);
+      letter-spacing: 8px;
+      animation: blink 600ms infinite;
+    }
+
+    .elim-check-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 5vw, 56px);
+      color: var(--text);
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+
+    .elim-check-title span {
+      color: var(--red);
+    }
+
+    .elim-check-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      color: var(--text2);
+      letter-spacing: 2px;
+    }
+
+    .vote-arena {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .vote-arena-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text3);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .vote-arena-bar {
+      height: 40px;
+      background: #0f0f0f;
+      border: 2px solid #2a2a2a;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vote-arena-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF2D2D, #FFE500);
+      transition: width 100ms linear;
+      width: 0%;
+    }
+
+    .vote-arena-threshold {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .vote-arena-threshold::after {
+      content: '50%';
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #444;
+    }
+
+    .vote-pct {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      line-height: 1;
+      transition: color 300ms;
+    }
+
+    .vote-timer {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text3);
+      letter-spacing: 2px;
+    }
+
+    .elim-check-result {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 4px;
+      min-height: 32px;
+      transition: color 300ms;
+    }
+
+    .btn-elim-check-continue {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 14px 40px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: all 80ms;
+      display: none;
+    }
+
+    .btn-elim-check-continue:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    .btn-elim-check-continue.visible {
+      display: block;
+    }
+
+    /* ==================== SCREEN GAMEOVER ==================== */
+    #screen-gameover {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .gameover-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+      padding: 20px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .gameover-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 11px;
+      color: var(--red);
+      letter-spacing: 8px;
+    }
+
+    .gameover-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 8vw, 80px);
+      color: var(--red);
+      letter-spacing: 6px;
+      line-height: 0.9;
+    }
+
+    .gameover-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      color: var(--text3);
+      letter-spacing: 2px;
+    }
+
+    .gameover-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .gameover-journey {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin: 4px 0;
+    }
+
+    .gameover-stat {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 14px 10px;
+    }
+
+    .gameover-stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .gameover-stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      color: var(--text);
+      letter-spacing: 2px;
+    }
+
+    .gameover-rounds {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .gameover-round-node {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gameover-round-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px;
+      color: var(--text3);
+    }
+
+    .gameover-round-rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+    }
+
+    .btn-spectate {
+      background: transparent;
+      color: var(--text2);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 12px 36px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 80ms;
+    }
+
+    .btn-spectate:hover {
+      border-color: var(--text2);
+      color: var(--text);
+    }
+
+    .btn-play-again-go {
+      background: var(--yellow);
+      color: #080808;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      padding: 14px 40px;
+      border: 2px solid var(--yellow);
+      cursor: pointer;
+      transition: all 80ms;
+    }
+
+    .btn-play-again-go:hover {
+      background: #080808;
+      color: var(--yellow);
+    }
+
+    /* User row highlight */
+    .agent-row.is-user {
+      background: rgba(255, 229, 0, 0.04);
+    }
+
+    .agent-row.is-user::after {
+      content: 'YOU';
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      color: var(--yellow);
+      opacity: 0.5;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Global overlays -->
+  <div class="crt"></div>
+  <div class="vignette"></div>
+  <div class="noise"></div>
+  <div class="flash-overlay" id="flash"></div>
+
+  <!-- Save Modal -->
+  <div class="modal-overlay" id="save-modal">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-title">DEPLOY SAVE TOKEN?</div>
+      <div class="modal-sub">Select an agent to protect from elimination. This is your only save!</div>
+      <div class="save-modal-list" id="save-modal-list"
+        style="display:flex; flex-direction:column; gap:8px; margin: 20px 0; max-height: 50vh; overflow-y:auto;">
+        <!-- JavaScript populates -->
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeSaveModal()" style="width:100%">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 0: SETUP ==================== -->
+  <div class="screen grid-bg active" id="screen-setup">
+    <div class="setup-header">
+      <div class="setup-logo">
+        <div class="live-dot"></div> AI HOUSE
+      </div>
+      <div class="setup-season">SEASON 01 // CONTESTANT REGISTRATION</div>
+    </div>
+
+    <div class="setup-name-section">
+      <div class="setup-label">ENTER YOUR DESIGNATION</div>
+      <input class="setup-name-input" id="setup-name" maxlength="18" placeholder="YOUR NAME"
+        oninput="onSetupNameInput(this)" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <div class="setup-algo-section">
+      <div class="setup-label" style="margin-bottom:14px;">SELECT YOUR ALGORITHM</div>
+      <div class="algo-grid" id="algo-grid"></div>
+    </div>
+
+    <button class="setup-enter-btn" id="setup-enter-btn" onclick="handleSetupComplete()">ENTER THE HOUSE →</button>
+    <div style="font-family:'Space Mono',monospace;font-size:9px;color:#222;margin-top:12px;letter-spacing:2px;">
+      REGISTER YOUR CONTESTANT PROFILE ABOVE</div>
+  </div>
+
+  <!-- ==================== SCREEN 1: INTRO ==================== -->
+  <div class="screen grid-bg" id="screen-intro">
+    <div class="bracket bracket-tl"></div>
+    <div class="bracket bracket-tr"></div>
+    <div class="bracket bracket-bl"></div>
+    <div class="bracket bracket-br"></div>
+    <div class="intro-meta">SIGNAL STRENGTH: OPTIMAL // ENCODING: HEVC_G6 // FEED: SECURE</div>
+    <div class="intro-meta-bl"><span>LAT: 37.7749° N</span><br><span>LON: 122.4194° W</span></div>
+    <div class="intro-meta-br"><span>REC [●]</span><br><span id="intro-timer">00:00:00</span></div>
+
+    <div class="episode-badge intro-anim-stats">EPISODE 01</div>
+    <div class="intro-title">
+      <span class="intro-ai intro-anim-ai">AI</span>
+      <div class="intro-house-wrap intro-anim-house">
+        <span class="intro-house">HOUSE</span>
+      </div>
+    </div>
+    <div class="intro-stats intro-anim-stats">8 ALGORITHMS · 7 ROUNDS · 1 WINNER</div>
+    <div id="intro-player-badge"
+      style="font-family:'Space Mono',monospace;font-size:11px;color:var(--yellow);letter-spacing:2px;margin-bottom:16px;opacity:0;animation:fade-up 300ms ease forwards;animation-delay:800ms;">
+    </div>
+    <button class="btn-start intro-anim-btn" onclick="startShow()">BEGIN TRANSMISSION</button>
+    <div style="font-family:'Space Mono',monospace;font-size:9px;color:#222;margin-top:12px;letter-spacing:2px;"
+      class="intro-anim-btn">PRESS TO START THE SHOW</div>
+
+    <div class="ticker-bar">
+      <div class="ticker-inner">SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST ·
+        &nbsp;&nbsp;&nbsp; SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST ·
+        &nbsp;&nbsp;&nbsp; SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST ·</div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 1.5: PRE-ROUND STRATEGY ==================== -->
+  <div class="screen" id="screen-strategy" style="flex-direction:column;">
+    <div class="strategy-header">
+      <div style="display:flex;align-items:baseline;gap:8px;">
+        <span class="strategy-round-label">ROUND</span>
+        <span class="strategy-round-num" id="strat-round-num">01</span>
+        <span class="strategy-round-label">/ 07</span>
+      </div>
+      <span class="strategy-task-tag" id="strat-task-tag">PATHFINDING</span>
+    </div>
+    <div class="strategy-body">
+      <div class="strategy-left">
+        <div>
+          <div
+            style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px;">
+            TASK BRIEFING</div>
+          <div class="strategy-task-name" id="strat-task-name">MAZE NAVIGATOR</div>
+        </div>
+        <div class="strategy-task-desc" id="strat-task-desc">Navigate the AI through a procedurally generated labyrinth.
+          Efficiency vs exploration — every node explored costs time.</div>
+        <div class="strategy-hint">
+          ⚠ STRATEGY INTEL CLASSIFIED<br>
+          Choose wisely — multipliers are hidden.<br>
+          Your rivals are already calculating.
+        </div>
+      </div>
+      <div class="strategy-center">
+        <div class="strategy-prompt">CHOOSE YOUR APPROACH</div>
+        <div class="strategy-cards" id="strategy-options"></div>
+        <button class="btn-lock" id="btn-lock-strategy" onclick="lockStrategy()">LOCK IN STRATEGY →</button>
+      </div>
+      <div class="strategy-right">
+        <div class="strategy-bots-header">RIVALS</div>
+        <div class="strategy-bot-list" id="strategy-bot-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 3.5: ELIM CHECK ==================== -->
+  <div class="screen" id="screen-elim-check">
+    <div class="elim-check-red"></div>
+    <div class="elim-check-content">
+      <div class="elim-check-alert">⚠ ELIMINATION PROTOCOL INITIATED ⚠</div>
+      <div class="elim-check-title"><span id="elim-check-username">CONTESTANT</span><br>HAS BEEN ELIMINATED</div>
+      <div class="elim-check-sub">THE AUDIENCE HAS THE POWER TO SAVE THEM</div>
+      <div class="vote-arena">
+        <div class="vote-arena-label">
+          <span>AUDIENCE VOTE</span>
+          <span id="vote-timer-label">15s REMAINING</span>
+        </div>
+        <div class="vote-arena-bar">
+          <div class="vote-arena-fill" id="vote-arena-fill"></div>
+          <div class="vote-arena-threshold"></div>
+        </div>
+      </div>
+      <div class="vote-pct" id="vote-pct-display" style="color:var(--red);">0%</div>
+      <div class="elim-check-result" id="elim-check-result"></div>
+      <button class="btn-elim-check-continue" id="btn-elim-check-continue" onclick="afterAudienceVote()"></button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN GAMEOVER ==================== -->
+  <div class="screen" id="screen-gameover">
+    <div class="gameover-content">
+      <div class="gameover-label">SIMULATION TERMINATED</div>
+      <div class="gameover-title">GAME<br>OVER</div>
+      <div class="gameover-sub" id="gameover-sub">YOUR JOURNEY HAS ENDED</div>
+      <div class="gameover-divider"></div>
+      <div class="gameover-journey" id="gameover-journey"></div>
+      <div class="gameover-rounds" id="gameover-rounds"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-spectate" onclick="spectateGame()">👁 WATCH AS SPECTATOR</button>
+        <button class="btn-play-again-go" onclick="resetGame()">↺ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: COMMAND CENTER ==================== -->
+  <div class="screen" id="screen-main" style="flex-direction:column;">
+    <header class="cmd-header">
+      <div class="cmd-logo">
+        <div class="live-dot"></div>
+        AI HOUSE
+      </div>
+      <div class="cmd-round">
+        <span>ROUND&nbsp;</span>
+        <span class="cmd-round-num" id="header-round">01</span>
+        <span class="cmd-round-total">&nbsp;/ 07</span>
+      </div>
+      <div class="cmd-right">
+        <span class="active-count" id="active-count">● 8 ACTIVE</span>
+        <span class="save-token" id="save-token-header">[ SAVE TOKEN: READY ]</span>
+        <span class="live-badge">● LIVE</span>
+      </div>
+    </header>
+
+    <div class="cmd-body">
+      <!-- Left roster -->
+      <aside class="sidebar-left">
+        <div class="sidebar-header">HOUSEMATES</div>
+        <div class="roster-list" id="roster-list"></div>
+      </aside>
+
+      <!-- Center -->
+      <main class="center-stage">
+        <div class="task-banner">
+          <div class="task-name">
+            <span class="task-num" id="task-num">TASK 01</span>
+            <span class="task-title" id="task-title">MAZE NAVIGATOR</span>
+          </div>
+          <span class="task-tag" id="task-tag">PATHFINDING</span>
+        </div>
+        <div class="visualizer-wrap" id="visualizer-wrap">
+          <div class="viz-label" id="viz-label" style="color:var(--yellow);display:none;">
+            <span>[SOLVING]</span><span class="viz-cursor">█</span>
+          </div>
+          <div class="viz-agent-name" id="viz-agent-name" style="display:none;"></div>
+          <canvas id="maze-canvas"></canvas>
+          <canvas id="puzzle-canvas" style="display:none;"></canvas>
+          <canvas id="game-canvas" style="display:none;"></canvas>
+          <canvas id="peak-canvas" style="display:none;"></canvas>
+          <canvas id="graph-canvas" style="display:none;"></canvas>
+          <canvas id="delivery-canvas" style="display:none;"></canvas>
+          <canvas id="gauntlet-canvas" style="display:none;"></canvas>
+          <div class="viz-progress">
+            <div class="viz-progress-fill" id="viz-progress-fill"></div>
+          </div>
+        </div>
+        <div class="control-strip">
+          <div class="control-left">
+            <button class="btn-run" id="btn-run" onclick="runRound()">▶ RUN ROUND</button>
+            <button class="btn-secondary" id="btn-skip" onclick="skipCurrent()">⏭ SKIP</button>
+            <button class="btn-next" id="btn-next" onclick="nextAgent()">NEXT AGENT →</button>
+            <span class="speed-label">SPEED</span>
+            <div class="speed-controls">
+              <button class="speed-btn" onclick="setSpeed(1,this)">1×</button>
+              <button class="speed-btn active" onclick="setSpeed(2,this)">2×</button>
+              <button class="speed-btn" onclick="setSpeed(4,this)">4×</button>
+            </div>
+          </div>
+          <div class="control-right" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--text3);">
+            <span id="ctrl-status">READY TO RUN</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right sidebar -->
+      <aside class="sidebar-right">
+        <div class="stats-block">
+          <div class="stats-block-title">LIVE FEED</div>
+          <div class="stat-row"><span class="stat-label">NODES EXPLORED</span><span class="stat-value" id="stat-nodes"
+              style="color:var(--yellow);">—</span></div>
+          <div class="stat-row"><span class="stat-label">PATH LENGTH</span><span class="stat-value" id="stat-path"
+              style="color:var(--yellow);">—</span></div>
+          <div class="stat-row"><span class="stat-label">TOTAL COST</span><span class="stat-value" id="stat-cost"
+              style="color:var(--yellow);">—</span></div>
+          <div class="stat-row"><span class="stat-label">ELAPSED MS</span><span class="stat-value" id="stat-time"
+              style="color:var(--yellow);">—</span></div>
+        </div>
+        <div class="leaderboard-block">
+          <div class="stats-block-title">STANDINGS</div>
+          <div id="leaderboard-rows"></div>
+        </div>
+        <div class="danger-block">
+          <div class="danger-title">DANGER ZONE <span class="danger-cursor">▮</span></div>
+          <div id="danger-agents"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="status-bar">
+      <span class="status-text" id="status-left">SYSTEM_STABLE: 100% // ENCRYPTION: AES-256 // SEED: 0xF329A1</span>
+      <span class="status-text" id="status-right">UTC 00:00:00 // SECURE CONNECTION</span>
+    </footer>
+  </div>
+
+  <!-- ==================== SCREEN 3: RESULTS ==================== -->
+  <div class="screen" id="screen-results" style="flex-direction:column;overflow-y:auto;padding:40px 48px;">
+    <div class="results-header">
+      <div class="results-title" id="results-title">ROUND 01 — RESULTS</div>
+      <div class="results-divider"></div>
+    </div>
+    <table class="results-table">
+      <thead>
+        <tr style="opacity:1;transform:none;border-left:none;">
+          <th>RANK</th>
+          <th>AGENT</th>
+          <th>NODES</th>
+          <th>PATH</th>
+          <th>COST</th>
+          <th>AUDIENCE</th>
+          <th>ROUND SCORE</th>
+          <th>TOTAL</th>
+        </tr>
+      </thead>
+      <tbody id="results-tbody"></tbody>
+    </table>
+
+    <div class="danger-section" id="danger-section">
+      <div class="danger-section-title">⚠ DANGER ZONE</div>
+      <div class="calculating">
+        <span id="calc-text">CALCULATING FINAL VOTE...</span>
+        <div class="calc-progress">
+          <div class="calc-progress-fill" id="calc-fill"></div>
+        </div>
+      </div>
+      <div class="vote-bars" id="vote-bars"></div>
+      <div class="save-token-btn" id="save-token-btn">
+        <button class="btn-save" id="btn-save" onclick="openSaveModal()">[ 🛡 DEPLOY SAVE TOKEN ]</button>
+      </div>
+    </div>
+    <button class="btn-continue-results" id="btn-continue-results" onclick="checkAndGoToElimination()"
+      style="display:none;">PROCEED TO ELIMINATION →</button>
+  </div>
+
+  <!-- ==================== SCREEN 4: ELIMINATION ==================== -->
+  <div class="screen" id="screen-elimination" style="flex-direction:column;align-items:center;justify-content:center;">
+    <div class="red-vignette"></div>
+    <div class="tribunal-label">TRIBUNAL</div>
+    <div class="house-spoken">THE HOUSE HAS SPOKEN</div>
+    <div class="elim-divider"></div>
+
+    <div class="elim-block" id="elim-block">
+      <div class="elim-designation">DESIGNATION</div>
+      <div class="elim-name" id="elim-name">DFS AGENT</div>
+      <div class="elim-stamp" id="elim-stamp">
+        <div class="elim-stamp-text">ELIMINATED</div>
+      </div>
+    </div>
+
+    <div class="elim-stats" id="elim-stats">SURVIVED · 1 ROUND · BEST RANK: #8 · FINAL SCORE: 0</div>
+    <div class="elim-farewell" id="elim-farewell">"Went too deep. Couldn't find the way back."</div>
+
+    <!-- Secret room overlay -->
+    <div class="secret-room-overlay" id="secret-room-overlay">
+      <div class="glitch-line"></div>
+      <div class="transmission-text">TRANSMISSION INTERCEPTED</div>
+      <div class="bigg-boss-text">BIGG BOSS OVERRIDE</div>
+      <div class="secret-badge">SECRET ROOM 🔐 UNLOCKED</div>
+    </div>
+
+    <button class="btn-continue-elim" id="btn-continue-elim" onclick="continueAfterElim()">CONTINUE TO NEXT ROUND
+      →</button>
+  </div>
+
+  <!-- ==================== SCREEN 5: WINNER ==================== -->
+  <div class="screen" id="screen-winner" style="flex-direction:column;align-items:center;justify-content:center;">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="winner-content">
+      <div class="winner-season">SEASON 01 CHAMPION</div>
+      <div class="winner-title">CHAMPION</div>
+      <div class="winner-divider"></div>
+      <div class="winner-card" id="winner-card">
+        <div class="trophy-shape"></div>
+        <div class="winner-info">
+          <div class="winner-label">SEASON WINNER</div>
+          <div class="winner-name" id="winner-name">A* AGENT</div>
+          <div class="winner-score" id="winner-score">TOTAL SCORE: 0</div>
+        </div>
+      </div>
+      <div class="winner-stats" id="winner-stats"></div>
+      <div class="journey-row" id="journey-row"></div>
+      <button class="btn-play-again" onclick="resetGame()">RUN SIMULATION AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // AUDIO ENGINE
+    // ============================================================
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+          catch (e) { console.warn('Web Audio not supported'); }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      // Helper for quick sequences
+      _playSeq(notes, wave = 'square', speed = 0.1, vol = 0.05) {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        notes.forEach((freq, i) => {
+          if (!freq) return;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = wave;
+          o.frequency.value = freq;
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          g.gain.setValueAtTime(0, t + i * speed);
+          g.gain.linearRampToValueAtTime(vol, t + i * speed + 0.01);
+          g.gain.setValueAtTime(vol, t + (i + 1) * speed - 0.01);
+          g.gain.linearRampToValueAtTime(0, t + (i + 1) * speed);
+          o.start(t + i * speed);
+          o.stop(t + (i + 1) * speed);
+        });
+      },
+
+      play(type, agentId = null) {
+        if (!this.ctx || this.muted) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        const vol = 0.05; // Master volume
+
+        switch (type) {
+          // --- UNIQUE UI BUTTON SOUNDS ---
+          case 'click_algo':
+            this._playSeq([1000, 1200], 'square', 0.04, vol); break;
+          case 'click_strat':
+            this._playSeq([400, 600], 'triangle', 0.04, vol); break;
+          case 'btn_setup_enter': // Mario Enter Pipe
+            this._playSeq([500, 400, 300, 200, 250, 350], 'square', 0.08, vol); break;
+          case 'btn_start_show': // Mega Man Start
+            this._playSeq([440, 554, 659, 880], 'square', 0.05, vol); break;
+          case 'btn_lock': // Zelda item lock
+            this._playSeq([600, 800, 1000], 'sine', 0.08, vol * 1.5); break;
+          case 'btn_run': // Race countdown
+            this._playSeq([440, 440, 440, 880], 'square', 0.15, vol); break;
+          case 'btn_skip': // Cancel/woosh
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(800, t); o.frequency.exponentialRampToValueAtTime(100, t + 0.15);
+            g.gain.setValueAtTime(vol * 0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+            o.start(t); o.stop(t + 0.15); break;
+          case 'btn_next_agent': // Fast slide up
+            o.type = 'square'; o.frequency.setValueAtTime(300, t); o.frequency.linearRampToValueAtTime(800, t + 0.1);
+            g.gain.setValueAtTime(vol * 0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            o.start(t); o.stop(t + 0.1); break;
+          case 'btn_speed': // Mech click
+            o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(500, t + 0.05);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+            o.start(t); o.stop(t + 0.05); break;
+          case 'btn_save_open': // Pause Menu
+            this._playSeq([800, 1200], 'square', 0.1, vol); break;
+          case 'btn_save_cancel': // Unpause Menu
+            this._playSeq([1200, 800], 'square', 0.1, vol); break;
+          case 'btn_save_confirm': // Sonic Ring / 1-UP
+            this._playSeq([659.25, 1046.50, 1318.51], 'square', 0.08, vol * 2); break;
+          case 'btn_proceed_elim': // Ominous Drop
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(200, t); o.frequency.linearRampToValueAtTime(50, t + 0.6);
+            g.gain.setValueAtTime(vol * 2.5, t); g.gain.linearRampToValueAtTime(0, t + 0.6);
+            o.start(t); o.stop(t + 0.6); break;
+          case 'btn_continue_round': // Level Complete
+            this._playSeq([523.25, 659.25, 783.99, 1046.50], 'square', 0.06, vol); break;
+          case 'btn_spectate': // Ghost sound (Luigi's Mansion spooky theremin)
+            o.type = 'sine'; o.frequency.setValueAtTime(400, t); o.frequency.linearRampToValueAtTime(600, t + 0.4); o.frequency.linearRampToValueAtTime(300, t + 0.8);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.4); g.gain.linearRampToValueAtTime(0, t + 0.8);
+            o.start(t); o.stop(t + 0.8); break;
+          case 'btn_reset': // Pacman Death/Restart
+            this._playSeq([1046, 987, 880, 783, 659, 587, 523, 440], 'sawtooth', 0.08, vol); break;
+          case 'btn_elim_accept': // Deep heavy thud
+            o.type = 'triangle'; o.frequency.setValueAtTime(100, t); o.frequency.exponentialRampToValueAtTime(20, t + 0.3);
+            g.gain.setValueAtTime(vol * 3, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+            o.start(t); o.stop(t + 0.3); break;
+
+          case 'ui_transition':
+            // Mega Man stage select flash
+            this._playSeq([440, 554, 659, 880], 'square', 0.05, vol);
+            break;
+          case 'elim_stamp':
+            // Retro explosion / game over thump
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(10, t + 0.4);
+            g.gain.setValueAtTime(vol * 5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+            o.start(t); o.stop(t + 0.4); break;
+
+          case 'maze_explore': case 'gauntlet_explore':
+            // Pac-Man waka-waka alternate
+            this._wakaToggle = !this._wakaToggle;
+            o.type = 'triangle'; o.frequency.setValueAtTime(this._wakaToggle ? 400 : 600, t);
+            g.gain.setValueAtTime(vol * 0.8, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+            o.start(t); o.stop(t + 0.08); break;
+          case 'maze_path': case 'gauntlet_path':
+            // Pac-Man eat fruit / success
+            this._playSeq([523.25, 659.25, 783.99, 1046.50], 'square', 0.08, vol);
+            break;
+
+          case 'treasure_explore':
+            // Small tip-toe
+            o.type = 'square'; o.frequency.setValueAtTime(700 + Math.random() * 100, t);
+            g.gain.setValueAtTime(vol * 0.3, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+            o.start(t); o.stop(t + 0.05); break;
+          case 'treasure_path':
+            // Mario Coin (B5 -> E6)
+            this._playSeq([987.77, 1318.51], 'square', 0.1, vol * 1.5);
+            break;
+
+          case 'puzzle_state':
+            // Block sliding (Tetris move)
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(80, t + 0.06);
+            g.gain.setValueAtTime(vol * 0.6, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.06);
+            o.start(t); o.stop(t + 0.06); break;
+          case 'puzzle_solved':
+            // Zelda secret found arpeggio
+            this._playSeq([392, 440, 493.88, 523.25, 587.33, 659.25, 740, 784], 'triangle', 0.1, vol * 1.5);
+            break;
+
+          case 'game_play':
+            // Space Invader laser
+            o.type = 'square'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(220, t + 0.1);
+            g.gain.setValueAtTime(vol * 0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            o.start(t); o.stop(t + 0.1); break;
+          case 'game_result':
+            // Final Fantasy victory fanfare start
+            this._playSeq([523.25, 523.25, 523.25, 523.25, 415.30, 466.16, 523.25, null, 466.16, 523.25], 'square', 0.1, vol);
+            break;
+
+          case 'peak_test':
+            // Minor blip
+            o.type = 'square'; o.frequency.setValueAtTime(400, t);
+            g.gain.setValueAtTime(vol * 0.2, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
+            o.start(t); o.stop(t + 0.04); break;
+          case 'peak_higher':
+            // Mario 1-Up! (E C E G E D C roughly)
+            this._playSeq([659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093], 'square', 0.08, vol);
+            break;
+
+          case 'delivery_test':
+            // Sonic ring spin-like tick
+            o.type = 'triangle'; o.frequency.setValueAtTime(1200 + Math.random() * 200, t);
+            g.gain.setValueAtTime(vol * 0.4, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.03);
+            o.start(t); o.stop(t + 0.03); break;
+          case 'delivery_better':
+            // Mario jump sound! (Slide up rapidly)
+            o.type = 'square'; o.frequency.setValueAtTime(400, t); o.frequency.linearRampToValueAtTime(1000, t + 0.2);
+            g.gain.setValueAtTime(vol * 0.6, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+            o.start(t); o.stop(t + 0.2); break;
+
+          case 'audience_tick':
+            // Pokemon HP drain tick
+            o.type = 'square'; o.frequency.setValueAtTime(800, t); o.frequency.setValueAtTime(600, t + 0.02);
+            g.gain.setValueAtTime(vol * 0.2, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
+            o.start(t); o.stop(t + 0.04); break;
+        }
+      }
+    };
+
+    // ============================================================
+    // GAME STATE
+    // ============================================================
+    const AGENTS = [
+      { id: 'astar', name: 'A* AGENT', short: 'A*', color: '#FF6B00', farewell: '"Optimal, but not optimal enough."', botName: 'HEURISTIC_PRIME', desc: 'Masters optimal pathfinding with surgical precision every round.' },
+      { id: 'bfs', name: 'BFS AGENT', short: 'BFS', color: '#00CFFF', farewell: '"Explored everything. Found nothing that could save it."', botName: 'WAVE_EXPANDER', desc: 'Expands in perfect waves, leaving nothing unexplored.' },
+      { id: 'dfs', name: 'DFS AGENT', short: 'DFS', color: '#FF2D2D', farewell: '"Went too deep. Couldn\'t find the way back."', botName: 'DEEP_SEARCHER', desc: 'Dives deep into the unknown — chaos is its strength.' },
+      { id: 'hill', name: 'HILL CLIMBING', short: 'HC', color: '#00FF88', farewell: '"Always moving up. Never reaching the top."', botName: 'GREEDY_VOID', desc: 'Always climbs higher, never looks back — pure ambition.' },
+      { id: 'minimax', name: 'MINIMAX AGENT', short: 'MM', color: '#FFE500', farewell: '"Calculated every possibility. Except this one."', botName: 'ADVERSA_CORE', desc: 'Calculates every enemy move before making its own.' },
+      { id: 'genetic', name: 'GENETIC ALGO', short: 'GA', color: '#FF00AA', farewell: '"Evolution has its limits."', botName: 'MUTATRON', desc: 'Evolves and adapts through generations of mutation.' },
+      { id: 'ucs', name: 'UCS AGENT', short: 'UCS', color: '#C084FC', farewell: '"The cost was too great."', botName: 'COST_REAPER', desc: 'Finds the cheapest path through obsessive cost tracking.' },
+      { id: 'bibfs', name: 'BIDIRECTIONAL BFS', short: 'BiB', color: '#FF9900', farewell: '"Met in the middle. Fell apart at the end."', botName: 'DUAL_FRONTAL', desc: 'Attacks from both ends simultaneously — twice the pressure.' },
+    ];
+
+    const TASKS = [
+      { name: 'MAZE NAVIGATOR', tag: 'PATHFINDING', type: 'maze', canvas: 'maze-canvas', desc: 'Navigate the AI through a procedurally generated labyrinth. Efficiency vs exploration — every node explored burns time.' },
+      { name: 'TREASURE HUNT', tag: 'WEIGHTED GRAPH', type: 'treasure', canvas: 'graph-canvas', desc: 'Find the minimum-cost path through a weighted treasure graph. Wrong edges mean wasted moves and lost points.' },
+      { name: 'SLIDING PUZZLE', tag: 'HEURISTIC', type: 'puzzle', canvas: 'puzzle-canvas', desc: 'Solve the 8-tile sliding puzzle under pressure. Every state space explored counts against your efficiency.' },
+      { name: 'GAME BATTLE', tag: 'ADVERSARIAL', type: 'game', canvas: 'game-canvas', desc: 'Battle an opponent in a Tic-Tac-Toe gauntlet. Your algorithm\'s game theory is on full public trial.' },
+      { name: 'PEAK FINDER', tag: 'OPTIMIZATION', type: 'peak', canvas: 'peak-canvas', desc: 'Locate the highest peak in a multi-dimensional landscape. Your starting drop position determines your fate.' },
+      { name: 'DELIVERY ROUTE', tag: 'TSP', type: 'delivery', canvas: 'delivery-canvas', desc: 'Optimize a delivery route through 6 cities. Path quality and efficiency score determine your ranking.' },
+      { name: 'THE GAUNTLET', tag: 'FINALE', type: 'gauntlet', canvas: 'gauntlet-canvas', desc: 'Navigate checkpoints in a maze fortress. Speed, accuracy, and adaptability define the season champion.' },
+    ];
+
+    // Home-task specialty multipliers (which algo shines/struggles at which task)
+    const HOME_MULTIPLIERS = {
+      astar: { maze: 1.4, treasure: 1.1, puzzle: 1.3, game: 0.9, peak: 0.9, delivery: 1.0, gauntlet: 1.1 },
+      bfs: { maze: 1.1, treasure: 1.0, puzzle: 1.0, game: 0.9, peak: 0.85, delivery: 1.3, gauntlet: 1.0 },
+      dfs: { maze: 0.85, treasure: 0.9, puzzle: 0.85, game: 0.9, peak: 0.9, delivery: 1.0, gauntlet: 0.9 },
+      hill: { maze: 1.0, treasure: 0.9, puzzle: 1.0, game: 0.85, peak: 1.4, delivery: 1.0, gauntlet: 1.0 },
+      minimax: { maze: 0.9, treasure: 1.0, puzzle: 1.1, game: 1.4, peak: 1.0, delivery: 0.9, gauntlet: 1.1 },
+      genetic: { maze: 0.9, treasure: 1.1, puzzle: 0.9, game: 1.0, peak: 1.3, delivery: 1.4, gauntlet: 1.0 },
+      ucs: { maze: 1.1, treasure: 1.4, puzzle: 1.0, game: 0.9, peak: 0.85, delivery: 1.1, gauntlet: 1.0 },
+      bibfs: { maze: 1.3, treasure: 1.0, puzzle: 1.0, game: 0.9, peak: 0.9, delivery: 0.85, gauntlet: 1.3 },
+    };
+
+    // Strategy choices per task — user doesn't know which multiplier each gives
+    const STRATEGIES = {
+      maze: [{ label: 'AGGRESSIVE', desc: 'Risk the shortcut path — high reward, high risk.', mult: 1.3 }, { label: 'BALANCED', desc: 'Standard navigation through known corridors.', mult: 1.0 }, { label: 'CAUTIOUS', desc: 'Take the safe long path — guaranteed but slow.', mult: 0.85 }],
+      treasure: [{ label: 'HIGH RISK', desc: 'Skip intermediate nodes for maximum reward.', mult: 1.3 }, { label: 'OPTIMAL SCAN', desc: 'Full graph scan guarantees finding the best edge.', mult: 1.0 }, { label: 'SCATTERED', desc: 'Random node sampling — unpredictable outcomes.', mult: 0.85 }],
+      puzzle: [{ label: 'PATTERN LOCK', desc: 'Commit to a plan early — calculated efficiency.', mult: 1.3 }, { label: 'ADAPTIVE', desc: 'React to each state as it unfolds.', mult: 1.0 }, { label: 'BRUTE FORCE', desc: 'Try all combinations — exhaustive but costly.', mult: 0.85 }],
+      game: [{ label: 'DEFENSIVE PLAY', desc: 'Block opponent moves first — control the board.', mult: 1.3 }, { label: 'BALANCED', desc: 'Mixed offense and defense — stay flexible.', mult: 1.0 }, { label: 'ATTACK FIRST', desc: 'Aggressive opening — win fast or lose hard.', mult: 0.85 }],
+      peak: [{ label: 'DROP CENTER', desc: 'Start at the landscape center — highest density.', mult: 1.3 }, { label: 'DROP EDGES', desc: 'Start at the periphery — unique vantage point.', mult: 1.0 }, { label: 'DROP RANDOM', desc: 'Random starting position — pure luck factor.', mult: 0.85 }],
+      delivery: [{ label: 'NEAREST FIRST', desc: 'Always go to the closest city next.', mult: 1.3 }, { label: 'RANDOM START', desc: 'Random initial ordering — see what happens.', mult: 1.0 }, { label: 'FURTHEST FIRST', desc: 'Start with the most distant cities first.', mult: 0.85 }],
+      gauntlet: [{ label: 'CHECKPOINT RUSH', desc: 'Sprint through checkpoints — speed above all.', mult: 1.3 }, { label: 'SAFE ROUTE', desc: 'Conservative pathing — minimize failure risk.', mult: 1.0 }, { label: 'EXPLORE ALL', desc: 'Map the full area first — information advantage.', mult: 0.85 }],
+    };
+
+    // User session state
+    let userSetup = {
+      name: '',
+      algoId: null,
+      strategyMultiplier: 1.0,
+      isEliminated: false,
+      isSpectating: false,
+      audienceSaved: false,
+    };
+
+    let state = {
+      round: 0,
+      activeAgents: [...AGENTS],
+      eliminatedAgents: [],
+      scores: {},
+      roundScores: [],
+      currentAgentIndex: 0,
+      animating: false,
+      speed: 2,
+      saveTokenAvailable: true,
+      saveTokenUsed: false,
+      secretRoomUsed: false,
+      secretRoomAgent: null,
+      agentRankHistory: {},
+      animFrame: null,
+      stepInterval: null,
+      pendingElimination: null,
+    };
+
+    // Init scores & history
+    AGENTS.forEach(a => { state.scores[a.id] = 0; state.agentRankHistory[a.id] = []; });
+
+
+    // ============================================================
+    // SCREEN TRANSITIONS
+    // ============================================================
+    function showScreen(id) {
+      const flash = document.getElementById('flash');
+      flash.style.transition = 'none';
+      flash.style.opacity = '1';
+      AudioEngine.play('ui_transition');
+      setTimeout(() => {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        flash.style.transition = 'opacity 300ms ease';
+        flash.style.opacity = '0';
+      }, 80);
+    }
+
+    // ============================================================
+    // INTRO TIMER
+    // ============================================================
+    let introSeconds = 0;
+    setInterval(() => {
+      introSeconds++;
+      const h = String(Math.floor(introSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((introSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(introSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('intro-timer');
+      if (el) el.textContent = `${h}:${m}:${s}`;
+    }, 1000);
+
+    // Clock
+    setInterval(() => {
+      const el = document.getElementById('status-right');
+      if (el) el.textContent = `UTC ${new Date().toISOString().substr(11, 8)} // SECURE CONNECTION`;
+    }, 1000);
+
+    // ============================================================
+    // SETUP SCREEN (SCREEN 0)
+    // ============================================================
+    (function initSetupScreen() {
+      const grid = document.getElementById('algo-grid');
+      if (!grid) return;
+      AGENTS.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'algo-card';
+        card.id = `algo-card-${a.id}`;
+        card.style.setProperty('--card-color', a.color);
+        card.innerHTML = `
+          <div class="algo-card-glow" style="background:${a.color}08;"></div>
+          <div class="algo-card-top">
+            <div class="algo-card-icon" style="background:${a.color};"> ${a.short}</div>
+            <div>
+              <div class="algo-bot-name">${a.botName}</div>
+              <div class="algo-short-tag">${a.id.toUpperCase()} ALGORITHM</div>
+            </div>
+          </div>
+          <div class="algo-desc">${a.desc}</div>
+          <div class="algo-card-preview" id="preview-${a.id}"></div>
+        `;
+        card.onclick = () => selectAlgo(a.id);
+        grid.appendChild(card);
+      });
+    })();
+
+    function onSetupNameInput(el) {
+      const val = el.value.trim().toUpperCase();
+      el.classList.toggle('has-value', val.length > 0);
+      updateSetupButton();
+      if (userSetup.algoId) updateAlgoPreview(userSetup.algoId, val);
+    }
+
+    function selectAlgo(id) {
+      AudioEngine.init();
+      AudioEngine.play('click_algo');
+      userSetup.algoId = id;
+      document.querySelectorAll('.algo-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`algo-card-${id}`).classList.add('selected');
+      const name = document.getElementById('setup-name').value.trim().toUpperCase();
+      AGENTS.forEach(a => updateAlgoPreview(a.id, name));
+      updateSetupButton();
+    }
+
+    function updateAlgoPreview(id, name) {
+      const el = document.getElementById(`preview-${id}`);
+      if (!el) return;
+      const agent = AGENTS.find(a => a.id === id);
+      if (id === userSetup.algoId) {
+        el.textContent = name ? `[ ${name}'S ${agent.short} — YOU ]` : `[ SELECT THIS ALGORITHM ]`;
+        el.style.color = agent.color;
+      } else {
+        el.textContent = '';
+      }
+    }
+
+    function updateSetupButton() {
+      const name = document.getElementById('setup-name').value.trim();
+      const btn = document.getElementById('setup-enter-btn');
+      if (name.length >= 2 && userSetup.algoId) {
+        btn.classList.add('ready');
+      } else {
+        btn.classList.remove('ready');
+      }
+    }
+
+    function handleSetupComplete() {
+      AudioEngine.init();
+      AudioEngine.play('btn_setup_enter');
+      const name = document.getElementById('setup-name').value.trim().toUpperCase();
+      if (!name || name.length < 2 || !userSetup.algoId) return;
+      userSetup.name = name;
+      // Rename agents: user gets [NAME]'s [ALGO], bots get flavor names
+      AGENTS.forEach(a => {
+        if (a.id === userSetup.algoId) {
+          a.name = `${name}'S ${a.short}`;
+          a.isUser = true;
+        } else {
+          a.name = a.botName;
+          a.isUser = false;
+        }
+      });
+      // Set user color on strategy screen
+      const userAgent = AGENTS.find(a => a.id === userSetup.algoId);
+      document.getElementById('screen-strategy').style.setProperty('--user-color', userAgent.color);
+      // Show intro badge
+      const badge = document.getElementById('intro-player-badge');
+      if (badge) badge.textContent = `CONTESTANT: ${userAgent.name} // ALGO: ${userAgent.botName}`;
+      showScreen('screen-intro');
+    }
+
+    // ============================================================
+    // START SHOW
+    // ============================================================
+    function startShow() {
+      AudioEngine.play('btn_start_show');
+      showStrategyScreen();
+    }
+
+    // ============================================================
+    // STRATEGY SCREEN (SCREEN 1.5)
+    // ============================================================
+    function showStrategyScreen() {
+      const task = TASKS[state.round];
+      document.getElementById('strat-round-num').textContent = String(state.round + 1).padStart(2, '0');
+      document.getElementById('strat-task-tag').textContent = task.tag;
+      document.getElementById('strat-task-name').textContent = task.name;
+      document.getElementById('strat-task-desc').textContent = task.desc || '';
+      // Reset strategy
+      userSetup.strategyMultiplier = 1.0;
+      document.getElementById('btn-lock-strategy').classList.remove('ready');
+      // Render strategy cards
+      const options = document.getElementById('strategy-options');
+      options.innerHTML = '';
+      const stratList = STRATEGIES[task.type] || [];
+      stratList.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = 'strategy-card';
+        card.id = `strat-card-${i}`;
+        card.innerHTML = `
+          <div class="strategy-card-letter">OPTION ${String.fromCharCode(65 + i)}</div>
+          <div class="strategy-card-name">${s.label}</div>
+          <div class="strategy-card-desc">${s.desc}</div>
+        `;
+        card.onclick = () => selectStrategy(i, s.mult);
+        options.appendChild(card);
+      });
+      // Render bot list
+      const botList = document.getElementById('strategy-bot-list');
+      botList.innerHTML = '';
+      const userAgent = AGENTS.find(a => a.id === userSetup.algoId);
+      state.activeAgents.filter(a => a.id !== userSetup.algoId).forEach(a => {
+        const row = document.createElement('div');
+        row.className = 'strategy-bot-row';
+        row.innerHTML = `
+          <div class="strategy-bot-dot" style="background:${a.color};"></div>
+          <div class="strategy-bot-name">${a.name}</div>
+          <div class="strategy-bot-status thinking" id="botstatus-${a.id}">THINKING...</div>
+        `;
+        botList.appendChild(row);
+        // Simulate bot locking in after random delay
+        const delay = 800 + Math.random() * 2400;
+        setTimeout(() => {
+          const el = document.getElementById(`botstatus-${a.id}`);
+          if (el) { el.textContent = 'LOCKED ✓'; el.classList.remove('thinking'); el.classList.add('locked'); }
+        }, delay);
+      });
+      // Add user row
+      if (userAgent) {
+        const row = document.createElement('div');
+        row.className = 'strategy-bot-row';
+        row.style.borderLeft = `3px solid ${userAgent.color}`;
+        row.innerHTML = `
+          <div class="strategy-bot-dot" style="background:${userAgent.color};"></div>
+          <div class="strategy-bot-name" style="color:${userAgent.color};">${userAgent.name}</div>
+          <div class="strategy-bot-status" id="botstatus-user">AWAITING...</div>
+        `;
+        botList.prepend(row);
+      }
+      showScreen('screen-strategy');
+    }
+
+    function selectStrategy(index, multiplier) {
+      AudioEngine.play('click_strat');
+      document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('selected'));
+      const card = document.getElementById(`strat-card-${index}`);
+      if (card) card.classList.add('selected');
+      userSetup.strategyMultiplier = multiplier;
+      document.getElementById('btn-lock-strategy').classList.add('ready');
+      const statusEl = document.getElementById('botstatus-user');
+      if (statusEl) { statusEl.textContent = 'LOCKED ✓'; statusEl.classList.remove('thinking'); statusEl.classList.add('locked'); }
+    }
+
+    function lockStrategy() {
+      if (!document.getElementById('btn-lock-strategy').classList.contains('ready')) return;
+      AudioEngine.play('btn_lock');
+      showScreen('screen-main');
+      setupRound();
+    }
+
+    // ============================================================
+    // SETUP ROUND
+    // ============================================================
+    function setupRound() {
+      const task = TASKS[state.round];
+      document.getElementById('header-round').textContent = String(state.round + 1).padStart(2, '0');
+      document.getElementById('task-num').textContent = `TASK ${String(state.round + 1).padStart(2, '0')}`;
+      document.getElementById('task-title').textContent = task.name;
+      document.getElementById('task-tag').textContent = task.tag;
+      document.getElementById('active-count').textContent = `● ${state.activeAgents.length} ACTIVE`;
+
+      // Reset round scores
+      state.roundScores = [];
+      state.currentAgentIndex = 0;
+      state.animating = false;
+
+      // Show correct canvas
+      TASKS.forEach(t => {
+        const c = document.getElementById(t.canvas);
+        if (c) c.style.display = 'none';
+      });
+      const activeCanvas = document.getElementById(task.canvas);
+      if (activeCanvas) activeCanvas.style.display = 'block';
+
+      // Reset UI
+      document.getElementById('btn-run').disabled = false;
+      document.getElementById('btn-run').style.display = '';
+      document.getElementById('btn-skip').classList.remove('visible');
+      document.getElementById('btn-next').classList.remove('visible');
+      document.getElementById('viz-label').style.display = 'none';
+      document.getElementById('viz-agent-name').style.display = 'none';
+      document.getElementById('viz-progress-fill').style.width = '0%';
+      document.getElementById('ctrl-status').textContent = 'READY TO RUN';
+
+      resetStats();
+      updateRoster();
+      updateLeaderboard();
+      updateDangerZone();
+      initCanvas(task);
+    }
+
+    function resetStats() {
+      ['stat-nodes', 'stat-path', 'stat-cost', 'stat-time'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '—';
+      });
+    }
+
+    // ============================================================
+    // ROSTER RENDER
+    // ============================================================
+    function updateRoster() {
+      const container = document.getElementById('roster-list');
+      container.innerHTML = '';
+      AGENTS.forEach(agent => {
+        const isElim = state.eliminatedAgents.find(e => e.id === agent.id);
+        const isSolving = !isElim && state.activeAgents[state.currentAgentIndex]?.id === agent.id && state.animating;
+        const isUser = agent.id === userSetup.algoId;
+        const score = state.scores[agent.id] || 0;
+        const sorted = [...state.activeAgents].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+        const rank = sorted.findIndex(a => a.id === agent.id) + 1;
+        const row = document.createElement('div');
+        row.className = `agent-row ${isElim ? 'eliminated' : ''} ${isSolving ? 'solving' : ''} ${isUser ? 'is-user' : ''}`;
+        row.style.setProperty('--agent-color', agent.color);
+        if (isUser) row.style.borderRight = `2px solid ${agent.color}40`;
+        row.id = `roster-${agent.id}`;
+        row.innerHTML = `
+          <div class="agent-icon" style="background:${isElim ? '#2a2a2a' : agent.color};">${agent.short}</div>
+          <div class="agent-info">
+            <div class="agent-name" style="${isUser ? `color:${agent.color};` : ''}">${agent.name}</div>
+            <div class="agent-score" style="color:${isElim ? '#444' : agent.color};">${score} PTS</div>
+          </div>
+          ${isElim ? '<span class="eliminated-x">✕</span>' : `<span class="agent-rank">#${rank}</span>`}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+
+    // ============================================================
+    // LEADERBOARD
+    // ============================================================
+    function updateLeaderboard() {
+      const sorted = [...state.activeAgents].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+      const container = document.getElementById('leaderboard-rows');
+      container.innerHTML = '';
+      sorted.forEach((agent, i) => {
+        const row = document.createElement('div');
+        row.className = 'lb-row';
+        row.innerHTML = `
+      <span class="lb-rank">${String(i + 1).padStart(2, '0')}</span>
+      <div class="lb-dot" style="background:${agent.color};"></div>
+      <span class="lb-name">${agent.name}</span>
+      <span class="lb-score" style="color:${agent.color};">${state.scores[agent.id] || 0}</span>
+    `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateDangerZone() {
+      const sorted = [...state.activeAgents].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+      const bottom = sorted.slice(-2);
+      const container = document.getElementById('danger-agents');
+      container.innerHTML = '';
+      bottom.forEach(agent => {
+        const div = document.createElement('div');
+        div.className = 'danger-agent';
+        div.innerHTML = `
+      <span>${agent.name}</span>
+      <span>${state.scores[agent.id] || 0} PTS</span>
+    `;
+        const barWrap = document.createElement('div');
+        barWrap.className = 'audience-bar-wrap';
+        const fill = document.createElement('div');
+        fill.className = 'audience-bar-fill';
+        fill.style.width = `${Math.random() * 40 + 10}%`;
+        barWrap.appendChild(fill);
+        container.appendChild(div);
+        container.appendChild(barWrap);
+      });
+    }
+
+    // ============================================================
+    // SPEED CONTROL
+    // ============================================================
+    function setSpeed(val, btn) {
+      AudioEngine.play('btn_speed');
+      state.speed = val;
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ============================================================
+    // CANVAS INIT
+    // ============================================================
+    function initCanvas(task) {
+      const canvas = document.getElementById(task.canvas);
+      if (!canvas) return;
+      resizeCanvas(canvas);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#050510';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = "14px 'Bebas Neue'";
+      ctx.textAlign = 'center';
+      ctx.fillText(`${task.name} — READY`, canvas.width / 2, canvas.height / 2);
+    }
+
+    function resizeCanvas(canvas) {
+      const wrap = document.getElementById('visualizer-wrap');
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight - 3; // minus progress bar
+    }
+
+    // ============================================================
+    // MAZE GENERATOR
+    // ============================================================
+    function generateMaze(rows, cols) {
+      const grid = Array.from({ length: rows }, () => Array(cols).fill(1));
+      function carve(r, c) {
+        grid[r][c] = 0;
+        const dirs = [[0, 2], [0, -2], [2, 0], [-2, 0]].sort(() => Math.random() - 0.5);
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 1) {
+            grid[r + dr / 2][c + dc / 2] = 0;
+            carve(nr, nc);
+          }
+        }
+      }
+      carve(1, 1);
+      grid[1][0] = 0; // entrance
+      grid[rows - 2][cols - 1] = 0; // exit
+      return grid;
+    }
+
+    // ============================================================
+    // ALGORITHM RUNNERS
+    // ============================================================
+
+    // A* 
+    function runAstar(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const h = (r, c) => Math.abs(r - end[0]) + Math.abs(c - end[1]);
+      const open = [{ r: start[0], c: start[1], g: 0, f: h(start[0], start[1]), path: [start] }];
+      const visited = new Set();
+      const steps = [];
+      while (open.length) {
+        open.sort((a, b) => a.f - b.f);
+        const cur = open.shift();
+        const key = `${cur.r},${cur.c}`;
+        if (visited.has(key)) continue;
+        visited.add(key);
+        steps.push({ type: 'explore', r: cur.r, c: cur.c, path: null });
+        if (cur.r === end[0] && cur.c === end[1]) {
+          steps.push({ type: 'path', path: cur.path });
+          return steps;
+        }
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nr = cur.r + dr, nc = cur.c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !visited.has(`${nr},${nc}`)) {
+            const g = cur.g + 1;
+            open.push({ r: nr, c: nc, g, f: g + h(nr, nc), path: [...cur.path, [nr, nc]] });
+          }
+        }
+      }
+      return steps;
+    }
+
+    // BFS
+    function runBFS(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const queue = [{ r: start[0], c: start[1], path: [start] }];
+      const visited = new Set([`${start[0]},${start[1]}`]);
+      const steps = [];
+      while (queue.length) {
+        const cur = queue.shift();
+        steps.push({ type: 'explore', r: cur.r, c: cur.c, path: null });
+        if (cur.r === end[0] && cur.c === end[1]) { steps.push({ type: 'path', path: cur.path }); return steps; }
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nr = cur.r + dr, nc = cur.c + dc, k = `${nr},${nc}`;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !visited.has(k)) {
+            visited.add(k); queue.push({ r: nr, c: nc, path: [...cur.path, [nr, nc]] });
+          }
+        }
+      }
+      return steps;
+    }
+
+    // DFS
+    function runDFS(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const stack = [{ r: start[0], c: start[1], path: [start] }];
+      const visited = new Set();
+      const steps = [];
+      while (stack.length) {
+        const cur = stack.pop();
+        const k = `${cur.r},${cur.c}`;
+        if (visited.has(k)) continue;
+        visited.add(k);
+        steps.push({ type: 'explore', r: cur.r, c: cur.c, path: null });
+        if (cur.r === end[0] && cur.c === end[1]) { steps.push({ type: 'path', path: cur.path }); return steps; }
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nr = cur.r + dr, nc = cur.c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !visited.has(`${nr},${nc}`)) {
+            stack.push({ r: nr, c: nc, path: [...cur.path, [nr, nc]] });
+          }
+        }
+      }
+      return steps;
+    }
+
+    // Hill Climbing (greedy best-first for maze)
+    function runHillClimbing(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const h = (r, c) => Math.abs(r - end[0]) + Math.abs(c - end[1]);
+      let cur = { r: start[0], c: start[1], path: [start] };
+      const visited = new Set([`${start[0]},${start[1]}`]);
+      const steps = [];
+      let maxSteps = rows * cols * 2;
+      while (maxSteps-- > 0) {
+        steps.push({ type: 'explore', r: cur.r, c: cur.c, path: null });
+        if (cur.r === end[0] && cur.c === end[1]) { steps.push({ type: 'path', path: cur.path }); return steps; }
+        const neighbors = [];
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nr = cur.r + dr, nc = cur.c + dc, k = `${nr},${nc}`;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !visited.has(k))
+            neighbors.push({ r: nr, c: nc, h: h(nr, nc), path: [...cur.path, [nr, nc]] });
+        }
+        if (!neighbors.length) break;
+        neighbors.sort((a, b) => a.h - b.h);
+        cur = neighbors[0];
+        visited.add(`${cur.r},${cur.c}`);
+      }
+      steps.push({ type: 'path', path: cur.path });
+      return steps;
+    }
+
+    // UCS (uniform cost - treat all edges cost 1, similar to BFS but with priority queue)
+    function runUCS(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const pq = [{ r: start[0], c: start[1], cost: 0, path: [start] }];
+      const dist = {};
+      const steps = [];
+      while (pq.length) {
+        pq.sort((a, b) => a.cost - b.cost);
+        const cur = pq.shift();
+        const k = `${cur.r},${cur.c}`;
+        if (dist[k] !== undefined) continue;
+        dist[k] = cur.cost;
+        steps.push({ type: 'explore', r: cur.r, c: cur.c, path: null });
+        if (cur.r === end[0] && cur.c === end[1]) { steps.push({ type: 'path', path: cur.path }); return steps; }
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nr = cur.r + dr, nc = cur.c + dc, nk = `${nr},${nc}`;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && dist[nk] === undefined)
+            pq.push({ r: nr, c: nc, cost: cur.cost + 1, path: [...cur.path, [nr, nc]] });
+        }
+      }
+      return steps;
+    }
+
+    // Bidirectional BFS
+    function runBiDirectionalBFS(grid, start, end) {
+      const rows = grid.length, cols = grid[0].length;
+      const fwd = new Map([[`${start[0]},${start[1]}`, { r: start[0], c: start[1], path: [start] }]]);
+      const bwd = new Map([[`${end[0]},${end[1]}`, { r: end[0], c: end[1], path: [end] }]]);
+      const fwdQ = [{ r: start[0], c: start[1] }];
+      const bwdQ = [{ r: end[0], c: end[1] }];
+      const steps = [];
+      let found = false;
+      while ((fwdQ.length || bwdQ.length) && !found) {
+        // Forward step
+        if (fwdQ.length) {
+          const cur = fwdQ.shift();
+          steps.push({ type: 'explore', r: cur.r, c: cur.c, side: 'fwd', path: null });
+          for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+            const nr = cur.r + dr, nc = cur.c + dc, k = `${nr},${nc}`;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !fwd.has(k)) {
+              const prev = fwd.get(`${cur.r},${cur.c}`);
+              fwd.set(k, { r: nr, c: nc, path: [...prev.path, [nr, nc]] });
+              fwdQ.push({ r: nr, c: nc });
+              if (bwd.has(k)) {
+                const fwdPath = fwd.get(k).path;
+                const bwdPath = [...bwd.get(k).path].reverse();
+                const full = [...fwdPath, ...bwdPath.slice(1)];
+                steps.push({ type: 'path', path: full }); found = true; break;
+              }
+            }
+          }
+        }
+        if (found) break;
+        // Backward step
+        if (bwdQ.length) {
+          const cur = bwdQ.shift();
+          steps.push({ type: 'explore', r: cur.r, c: cur.c, side: 'bwd', path: null });
+          for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+            const nr = cur.r + dr, nc = cur.c + dc, k = `${nr},${nc}`;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc] && !bwd.has(k)) {
+              const prev = bwd.get(`${cur.r},${cur.c}`);
+              bwd.set(k, { r: nr, c: nc, path: [...prev.path, [nr, nc]] });
+              bwdQ.push({ r: nr, c: nc });
+              if (fwd.has(k)) {
+                const fwdPath = fwd.get(k).path;
+                const bwdPath = [...bwd.get(k).path].reverse();
+                const full = [...fwdPath, ...bwdPath.slice(1)];
+                steps.push({ type: 'path', path: full }); found = true; break;
+              }
+            }
+          }
+        }
+      }
+      if (!steps.find(s => s.type === 'path')) {
+        steps.push({ type: 'path', path: [start, end] });
+      }
+      return steps;
+    }
+
+    // Minimax for Tic-Tac-Toe
+    function runMinimaxGame() {
+      // Simulate a tic-tac-toe game with minimax
+      let board = Array(9).fill(null);
+      const steps = [];
+      const checkWin = (b, p) => [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]].some(l => l.every(i => b[i] === p));
+      const minimax = (b, isMax, depth) => {
+        if (checkWin(b, 'X')) return -10 + depth;
+        if (checkWin(b, 'O')) return 10 - depth;
+        if (b.every(c => c)) return 0;
+        const moves = b.map((c, i) => c ? -1 : i).filter(i => i >= 0);
+        if (isMax) { let best = -Infinity; for (const m of moves) { b[m] = 'O'; best = Math.max(best, minimax(b, false, depth + 1)); b[m] = null; } return best; }
+        else { let best = Infinity; for (const m of moves) { b[m] = 'X'; best = Math.min(best, minimax(b, true, depth + 1)); b[m] = null; } return best; }
+      };
+      let turn = 0;
+      while (turn < 9) {
+        const avail = board.map((c, i) => c ? -1 : i).filter(i => i >= 0);
+        if (!avail.length) break;
+        if (turn % 2 === 0) { // X (opponent) plays randomly
+          const move = avail[Math.floor(Math.random() * avail.length)];
+          board[move] = 'X';
+          steps.push({ type: 'move', board: [...board], player: 'X', move });
+        } else { // O (minimax) plays optimally
+          let best = -Infinity, bestMove = avail[0];
+          for (const m of avail) { board[m] = 'O'; const s = minimax(board, false, 0); board[m] = null; if (s > best) { best = s; bestMove = m; } }
+          board[bestMove] = 'O';
+          steps.push({ type: 'move', board: [...board], player: 'O', move: bestMove });
+        }
+        if (checkWin(board, 'X')) { steps.push({ type: 'result', result: 'LOSS', board: [...board] }); break; }
+        if (checkWin(board, 'O')) { steps.push({ type: 'result', result: 'WIN', board: [...board] }); break; }
+        if (board.every(c => c)) { steps.push({ type: 'result', result: 'DRAW', board: [...board] }); break; }
+        turn++;
+      }
+      if (!steps.find(s => s.type === 'result')) steps.push({ type: 'result', result: 'DRAW', board: [...board] });
+      return steps;
+    }
+
+    // Genetic Algorithm (peak finder) - evolves population
+    function runGeneticAlgorithm(landscape) {
+      const rows = landscape.length, cols = landscape[0].length;
+      const popSize = 8, gens = 40;
+      let population = Array.from({ length: popSize }, () => ({ r: Math.floor(Math.random() * rows), c: Math.floor(Math.random() * cols) }));
+      const steps = [];
+      const fitness = (r, c) => landscape[r][c];
+      for (let gen = 0; gen < gens; gen++) {
+        population.sort((a, b) => fitness(b.r, b.c) - fitness(a.r, a.c));
+        steps.push({ type: 'population', pop: [...population.map(p => ({ ...p }))], gen });
+        // Select top half, breed
+        const elite = population.slice(0, popSize / 2);
+        const children = elite.map(p => {
+          const dr = Math.floor((Math.random() - 0.5) * 4), dc = Math.floor((Math.random() - 0.5) * 4);
+          return { r: Math.max(0, Math.min(rows - 1, p.r + dr)), c: Math.max(0, Math.min(cols - 1, p.c + dc)) };
+        });
+        population = [...elite, ...children];
+      }
+      const best = population.sort((a, b) => fitness(b.r, b.c) - fitness(a.r, a.c))[0];
+      steps.push({ type: 'result', best, fitness: fitness(best.r, best.c) });
+      return steps;
+    }
+
+    // Hill Climbing for peak
+    function runHillClimbingPeak(landscape) {
+      const rows = landscape.length, cols = landscape[0].length;
+      let r = Math.floor(Math.random() * rows), c = Math.floor(Math.random() * cols);
+      const steps = [];
+      let maxIter = 200;
+      while (maxIter--) {
+        steps.push({ type: 'position', r, c, fitness: landscape[r][c] });
+        let best = null, bestFit = landscape[r][c];
+        for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && landscape[nr][nc] > bestFit) {
+            bestFit = landscape[nr][nc]; best = { r: nr, c: nc };
+          }
+        }
+        if (!best) break;
+        r = best.r; c = best.c;
+      }
+      steps.push({ type: 'result', r, c, fitness: landscape[r][c] });
+      return steps;
+    }
+
+    // Weighted graph (treasure hunt)
+    function generateGraph() {
+      const canvas = document.getElementById('graph-canvas');
+      const W = canvas.width || 600, H = canvas.height || 400;
+      const nodes = Array.from({ length: 10 }, (_, i) => ({
+        id: i, x: 60 + Math.random() * (W - 120), y: 60 + Math.random() * (H - 120), label: String.fromCharCode(65 + i)
+      }));
+      const edges = [];
+      // Connect each node to 2-3 random others
+      for (let i = 0; i < nodes.length; i++) {
+        const others = nodes.filter((_, j) => j !== i).sort(() => Math.random() - 0.5).slice(0, 3);
+        for (const n of others) {
+          if (!edges.find(e => (e.a === i && e.b === n.id) || (e.a === n.id && e.b === i))) {
+            const cost = Math.floor(Math.random() * 9) + 1;
+            edges.push({ a: i, b: n.id, cost });
+          }
+        }
+      }
+      return { nodes, edges, start: 0, end: nodes.length - 1 };
+    }
+
+    function runUCSGraph(graph) {
+      const { nodes, edges, start, end } = graph;
+      const pq = [{ id: start, cost: 0, path: [start] }];
+      const dist = {};
+      const steps = [];
+      while (pq.length) {
+        pq.sort((a, b) => a.cost - b.cost);
+        const cur = pq.shift();
+        if (dist[cur.id] !== undefined) continue;
+        dist[cur.id] = cur.cost;
+        steps.push({ type: 'visit', id: cur.id, cost: cur.cost, path: cur.path });
+        if (cur.id === end) { steps.push({ type: 'path', path: cur.path, cost: cur.cost }); return steps; }
+        const neighbors = edges.filter(e => e.a === cur.id || e.b === cur.id)
+          .map(e => ({ id: e.a === cur.id ? e.b : e.a, cost: e.cost, edge: e }));
+        for (const n of neighbors) {
+          if (dist[n.id] === undefined)
+            pq.push({ id: n.id, cost: cur.cost + n.cost, path: [...cur.path, n.id] });
+        }
+      }
+      steps.push({ type: 'path', path: [start, end], cost: 99 });
+      return steps;
+    }
+
+    function runAstarGraph(graph) { return runUCSGraph(graph); } // simplify
+    function runBFSGraph(graph) {
+      const { nodes, edges, start, end } = graph;
+      const q = [{ id: start, path: [start] }]; const vis = new Set([start]); const steps = [];
+      while (q.length) {
+        const cur = q.shift(); steps.push({ type: 'visit', id: cur.id, cost: 0, path: cur.path });
+        if (cur.id === end) { steps.push({ type: 'path', path: cur.path, cost: cur.path.length }); return steps; }
+        const ns = edges.filter(e => e.a === cur.id || e.b === cur.id).map(e => e.a === cur.id ? e.b : e.a).filter(id => !vis.has(id));
+        for (const id of ns) { vis.add(id); q.push({ id, path: [...cur.path, id] }); }
+      }
+      return steps;
+    }
+    function runDFSGraph(graph) {
+      const { nodes, edges, start, end } = graph;
+      const stack = [{ id: start, path: [start] }]; const vis = new Set(); const steps = [];
+      while (stack.length) {
+        const cur = stack.pop(); if (vis.has(cur.id)) continue; vis.add(cur.id);
+        steps.push({ type: 'visit', id: cur.id, cost: 0, path: cur.path });
+        if (cur.id === end) { steps.push({ type: 'path', path: cur.path, cost: cur.path.length }); return steps; }
+        const ns = edges.filter(e => e.a === cur.id || e.b === cur.id).map(e => e.a === cur.id ? e.b : e.a).filter(id => !vis.has(id));
+        for (const id of ns) stack.push({ id, path: [...cur.path, id] });
+      }
+      return steps;
+    }
+
+    // Delivery (TSP greedy nearest neighbor)
+    function generateCities(n = 6) {
+      const canvas = document.getElementById('delivery-canvas');
+      const W = (canvas.width || 600) - 80, H = (canvas.height || 400) - 80;
+      return Array.from({ length: n }, (_, i) => ({ id: i, x: 40 + Math.random() * W, y: 40 + Math.random() * H, label: String.fromCharCode(65 + i) }));
+    }
+    function runGreedyTSP(cities) {
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      let current = cities[0], unvisited = [...cities.slice(1)], path = [cities[0]], steps = [];
+      while (unvisited.length) {
+        unvisited.sort((a, b) => dist(current, a) - dist(current, b));
+        const next = unvisited.shift();
+        steps.push({ type: 'move', from: current, to: next, path: [...path, next] });
+        path.push(next); current = next;
+      }
+      steps.push({ type: 'done', path });
+      return steps;
+    }
+
+    // Sliding puzzle (generate random solvable)
+    function generatePuzzle() {
+      let tiles = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      // Shuffle ensuring solvable
+      for (let i = 0; i < 100; i++) {
+        const zi = tiles.indexOf(0);
+        const moves = [];
+        if (zi % 3 > 0) moves.push(zi - 1); if (zi % 3 < 2) moves.push(zi + 1);
+        if (zi > 2) moves.push(zi - 3); if (zi < 6) moves.push(zi + 3);
+        const swap = moves[Math.floor(Math.random() * moves.length)];
+        [tiles[zi], tiles[swap]] = [tiles[swap], tiles[zi]];
+      }
+      return tiles;
+    }
+    function solvePuzzle(initial) {
+      const goal = '123456780';
+      const h = (s) => { let d = 0; for (let i = 0; i < 9; i++) { if (s[i] === '0') continue; const v = parseInt(s[i]) - 1; d += Math.abs(i % 3 - v % 3) + Math.abs(Math.floor(i / 3) - Math.floor(v / 3)); } return d; };
+      const toStr = (t) => t.join('');
+      const fromStr = (s) => s.split('').map(Number);
+      const start = toStr(initial);
+      const open = [{ s: start, g: 0, f: h(start), moves: [start] }];
+      const visited = new Map([[start, 0]]);
+      let steps = [];
+      while (open.length && steps.length < 200) {
+        open.sort((a, b) => a.f - b.f);
+        const cur = open.shift();
+        steps.push({ type: 'state', tiles: fromStr(cur.s) });
+        if (cur.s === goal) { steps.push({ type: 'solved', moves: cur.moves }); return steps; }
+        const zi = cur.s.indexOf('0');
+        const neighbors = [];
+        if (zi % 3 > 0) neighbors.push(zi - 1); if (zi % 3 < 2) neighbors.push(zi + 1);
+        if (zi > 2) neighbors.push(zi - 3); if (zi < 6) neighbors.push(zi + 3);
+        for (const ni of neighbors) {
+          const arr = fromStr(cur.s);[arr[zi], arr[ni]] = [arr[ni], arr[zi]];
+          const ns = toStr(arr); const ng = cur.g + 1;
+          if (!visited.has(ns) || visited.get(ns) > ng) {
+            visited.set(ns, ng); open.push({ s: ns, g: ng, f: ng + h(ns), moves: [...cur.moves, ns] });
+          }
+        }
+      }
+      return steps;
+    }
+
+    // Peak landscape
+    function generateLandscape(rows, cols) {
+      const land = Array.from({ length: rows }, () => Array(cols).fill(0));
+      // Multiple peaks
+      const peaks = Array.from({ length: 5 }, () => ({ r: Math.floor(Math.random() * rows), c: Math.floor(Math.random() * cols), h: Math.random() * 80 + 20 }));
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        let val = 0;
+        for (const p of peaks) { const d = Math.hypot(r - p.r, c - p.c); val += p.h * Math.exp(-d * d / 40); }
+        land[r][c] = Math.min(100, val);
+      }
+      return land;
+    }
+
+    // Gauntlet - A* with checkpoints
+    function generateGauntlet(rows, cols) {
+      const grid = generateMaze(rows, cols);
+      // Place 3 checkpoints
+      const open = [];
+      for (let r = 0; r < rows; r++)for (let c = 0; c < cols; c++)if (!grid[r][c]) open.push([r, c]);
+      const checkpoints = [];
+      for (let i = 0; i < 3; i++) {
+        const idx = Math.floor(Math.random() * open.length);
+        checkpoints.push(open.splice(idx, 1)[0]);
+      }
+      return { grid, checkpoints };
+    }
+    function runGauntlet(gauntlet) {
+      const { grid, checkpoints } = gauntlet;
+      const start = [1, 0], end = [grid.length - 2, grid[0].length - 1];
+      const waypoints = [start, ...checkpoints, end];
+      const steps = [];
+      let allPath = [];
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        const seg = runAstar(grid, waypoints[i], waypoints[i + 1]);
+        seg.forEach(s => { s.segment = i; steps.push(s); });
+        const pathStep = seg.find(s => s.type === 'path');
+        if (pathStep) allPath = [...allPath, ...pathStep.path];
+      }
+      steps.push({ type: 'full_path', path: allPath, checkpoints });
+      return steps;
+    }
+
+    // ============================================================
+    // SCORING
+    // ============================================================
+    function scoreAgent(agentId, taskType, steps) {
+      const maxNodes = 300, maxPath = 50;
+      let nodes = 0, pathLen = 0, cost = 0;
+      const pathStep = steps.find(s => s.type === 'path' || s.type === 'full_path' || s.type === 'done' || s.type === 'solved' || s.type === 'result');
+      nodes = steps.filter(s => s.type === 'explore' || s.type === 'visit' || s.type === 'move' || s.type === 'state' || s.type === 'position' || s.type === 'population').length;
+      if (pathStep?.path) pathLen = pathStep.path.length;
+      if (pathStep?.cost) cost = pathStep.cost;
+
+      let rawBase = 0;
+      if (taskType === 'game') {
+        const result = steps.find(s => s.type === 'result');
+        rawBase = result?.result === 'WIN' ? 90 : result?.result === 'DRAW' ? 55 : 25;
+        rawBase += Math.floor(Math.random() * 10); // small noise
+      } else if (taskType === 'peak') {
+        const result = steps.find(s => s.type === 'result');
+        rawBase = Math.min(90, result?.fitness || 0);
+        cost = (result?.fitness || 0).toFixed(1);
+      } else if (taskType === 'delivery') {
+        const done = steps.find(s => s.type === 'done');
+        const totalDist = done?.path ? done.path.reduce((acc, _, i, arr) => i > 0 ? acc + Math.hypot(arr[i].x - arr[i - 1].x, arr[i].y - arr[i - 1].y) : acc, 0) : 999;
+        rawBase = Math.max(10, 90 - totalDist / 18);
+        cost = totalDist.toFixed(0);
+        pathLen = done?.path?.length || 0;
+      } else {
+        // Path-based tasks: Maze, Treasure, Puzzle, Gauntlet
+        let goalReached = true;
+
+        if (taskType === 'maze' || taskType === 'gauntlet') {
+          const maze = taskType === 'maze' ? currentMaze : currentGauntlet?.grid;
+          if (!maze || !pathStep?.path) goalReached = false;
+          else {
+            const endR = maze.length - 2;
+            const endC = maze[0].length - 1;
+            const lastNode = pathStep.path[pathStep.path.length - 1];
+            if (!lastNode || lastNode[0] !== endR || lastNode[1] !== endC) goalReached = false;
+          }
+        } else if (taskType === 'treasure') {
+          const lastNode = pathStep?.path?.[pathStep.path.length - 1];
+          // generateGraph creates 10 nodes, end is 9
+          if (lastNode !== 9) goalReached = false;
+        } else if (taskType === 'puzzle') {
+          if (!steps.find(s => s.type === 'solved')) goalReached = false;
+        }
+
+        if (!goalReached) {
+          rawBase = 0; // Failed to solve
+        } else {
+          const nodeScore = Math.max(0, 90 - (nodes / maxNodes) * 50);
+          const pathScore = Math.max(0, 90 - (pathLen / maxPath) * 40);
+          rawBase = nodeScore * 0.5 + pathScore * 0.5;
+        }
+      }
+
+      // Multi-layer scoring formula
+      const homeMultiplier = (HOME_MULTIPLIERS[agentId]?.[taskType]) || 1.0;
+      const userBonus = agentId === userSetup.algoId ? userSetup.strategyMultiplier : 1.0;
+      const roundDiffMod = 0.88 + Math.random() * 0.24;       // 0.88–1.12
+      const audienceVote = Math.round(Math.random() * 28 + 4); // 4–32
+      const roundNoise = (Math.random() - 0.5) * 24;         // ±12
+
+      let finalScore = Math.max(0, Math.round(
+        rawBase * homeMultiplier * userBonus * roundDiffMod + audienceVote + roundNoise
+      ));
+
+      // Force exactly 0 points if algorithm failed to reach the objective
+      if (rawBase === 0 && (taskType === 'maze' || taskType === 'gauntlet' || taskType === 'treasure' || taskType === 'puzzle')) {
+        finalScore = 0;
+      }
+
+      return { nodes, pathLen, cost, raw: rawBase, homeMultiplier, audienceVote: Math.round(audienceVote), finalScore };
+    }
+
+    function simulateAudienceVote(agentId) {
+      // Kept for display compatibility — actual vote now part of scoreAgent
+      let base = Math.random() * 28 + 4;
+      if (agentId === 'dfs') base += 12;
+      if (agentId === 'genetic') base += 8;
+      if (agentId === 'bibfs') base += 6;
+      return Math.min(38, base);
+    }
+
+
+    // ============================================================
+    // RUN ROUND
+    // ============================================================
+    let currentMaze = null, currentGraph = null, currentLandscape = null, currentCities = null, currentPuzzle = null, currentGauntlet = null;
+
+    function runRound() {
+      if (state.animating) return;
+      AudioEngine.play('btn_run');
+      const task = TASKS[state.round];
+
+      // Generate task data
+      const canvas = document.getElementById(task.canvas);
+      resizeCanvas(canvas);
+
+      if (task.type === 'maze') currentMaze = generateMaze(21, 31);
+      if (task.type === 'treasure') { resizeCanvas(document.getElementById('graph-canvas')); currentGraph = generateGraph(); }
+      if (task.type === 'puzzle') currentPuzzle = generatePuzzle();
+      if (task.type === 'game') { } // per agent
+      if (task.type === 'peak') currentLandscape = generateLandscape(30, 40);
+      if (task.type === 'delivery') { resizeCanvas(document.getElementById('delivery-canvas')); currentCities = generateCities(6); }
+      if (task.type === 'gauntlet') currentGauntlet = generateGauntlet(21, 31);
+
+      state.roundScores = [];
+      state.currentAgentIndex = 0;
+      state.animating = true;
+
+      document.getElementById('btn-run').disabled = true;
+      document.getElementById('btn-run').style.display = 'none';
+      document.getElementById('btn-skip').classList.add('visible');
+
+      runNextAgent();
+    }
+
+    function runNextAgent() {
+      if (state.currentAgentIndex >= state.activeAgents.length) {
+        finishRound();
+        return;
+      }
+
+      const agent = state.activeAgents[state.currentAgentIndex];
+      const task = TASKS[state.round];
+
+      // Update UI
+      document.getElementById('viz-label').style.display = 'flex';
+      document.getElementById('viz-label').style.color = agent.color;
+      document.getElementById('viz-agent-name').style.display = 'block';
+      document.getElementById('viz-agent-name').textContent = agent.name;
+      document.getElementById('viz-agent-name').style.color = agent.color;
+      document.getElementById('viz-progress-fill').style.width = '0%';
+      document.getElementById('viz-progress-fill').style.background = agent.color;
+      document.getElementById('ctrl-status').textContent = `${agent.name} SOLVING...`;
+      document.getElementById('btn-next').classList.remove('visible');
+
+      // Highlight roster row
+      const rosterRow = document.getElementById(`roster-${agent.id}`);
+      if (rosterRow) { rosterRow.classList.add('solving'); rosterRow.style.setProperty('--agent-color', agent.color); }
+
+      resetStats();
+      updateLeaderboard();
+
+      // Get algorithm steps
+      const t0 = performance.now();
+      let steps = getSteps(agent.id, task.type);
+      const elapsed = performance.now() - t0;
+
+      // Score — uses full multi-factor formula
+      const scoreData = scoreAgent(agent.id, task.type, steps);
+      const totalRound = scoreData.finalScore;
+
+      state.roundScores.push({
+        agentId: agent.id,
+        nodes: scoreData.nodes,
+        pathLen: scoreData.pathLen,
+        cost: scoreData.cost,
+        audience: scoreData.audienceVote,
+        roundScore: totalRound,
+        elapsed: elapsed.toFixed(1),
+        steps
+      });
+
+      // Animate
+      animateSteps(agent, task, steps, totalRound, elapsed, () => {
+        // After animation
+        state.scores[agent.id] = (state.scores[agent.id] || 0) + totalRound;
+        updateLeaderboard();
+        updateDangerZone();
+        updateRoster();
+
+        const rRow = document.getElementById(`roster-${agent.id}`);
+        if (rRow) rRow.classList.remove('solving');
+
+        state.currentAgentIndex++;
+        if (state.currentAgentIndex < state.activeAgents.length) {
+          document.getElementById('btn-next').classList.add('visible');
+          document.getElementById('ctrl-status').textContent = `${agent.name} DONE — NEXT?`;
+        } else {
+          finishRound();
+        }
+      });
+    }
+
+    function getSteps(agentId, taskType) {
+      if (taskType === 'maze') {
+        const grid = currentMaze, start = [1, 0], end = [grid.length - 2, grid[0].length - 1];
+        if (agentId === 'astar') return runAstar(grid, start, end);
+        if (agentId === 'bfs') return runBFS(grid, start, end);
+        if (agentId === 'dfs') return runDFS(grid, start, end);
+        if (agentId === 'hill') return runHillClimbing(grid, start, end);
+        if (agentId === 'minimax') return runBFS(grid, start, end); // minimax uses BFS for mazes
+        if (agentId === 'genetic') {
+          const fakeLen = Math.floor(Math.random() * 50) + 30;
+          return runDFS(grid, start, end).slice(0, fakeLen).concat([{ type: 'path', path: [[1, 0], [1, 1]] }]);
+        }
+        if (agentId === 'ucs') return runUCS(grid, start, end);
+        if (agentId === 'bibfs') return runBiDirectionalBFS(grid, start, end);
+      }
+      if (taskType === 'treasure') {
+        if (agentId === 'astar' || agentId === 'minimax') return runAstarGraph(currentGraph);
+        if (agentId === 'bfs') return runBFSGraph(currentGraph);
+        if (agentId === 'dfs') return runDFSGraph(currentGraph);
+        if (agentId === 'ucs') return runUCSGraph(currentGraph);
+        if (agentId === 'hill') return runBFSGraph(currentGraph);
+        if (agentId === 'genetic') return runUCSGraph(currentGraph);
+        if (agentId === 'bibfs') return runBFSGraph(currentGraph);
+      }
+      if (taskType === 'puzzle') { return solvePuzzle(currentPuzzle); }
+      if (taskType === 'game') { return runMinimaxGame(); }
+      if (taskType === 'peak') {
+        if (agentId === 'genetic') return runGeneticAlgorithm(currentLandscape);
+        return runHillClimbingPeak(currentLandscape);
+      }
+      if (taskType === 'delivery') { return runGreedyTSP(currentCities); }
+      if (taskType === 'gauntlet') { return runGauntlet(currentGauntlet); }
+      return [{ type: 'path', path: [[0, 0]] }];
+    }
+
+    function nextAgent() {
+      AudioEngine.play('btn_next_agent');
+      document.getElementById('btn-next').classList.remove('visible');
+      runNextAgent();
+    }
+    function skipCurrent() {
+      if (!state.animating) return;
+      AudioEngine.play('btn_skip');
+      if (state.stepInterval) clearInterval(state.stepInterval);
+      if (state.animFrame) cancelAnimationFrame(state.animFrame);
+      // Force complete current
+      const agent = state.activeAgents[state.currentAgentIndex];
+      if (!agent) return;
+      const task = TASKS[state.round];
+      // Just score without animation
+      const steps = getSteps(agent.id, task.type);
+      const scoreData = scoreAgent(agent.id, task.type, steps);
+      const totalRound = scoreData.finalScore;
+      if (!state.roundScores.find(r => r.agentId === agent.id)) {
+        state.roundScores.push({ agentId: agent.id, nodes: scoreData.nodes, pathLen: scoreData.pathLen, cost: scoreData.cost, audience: scoreData.audienceVote, roundScore: totalRound, elapsed: '—', steps });
+        state.scores[agent.id] = (state.scores[agent.id] || 0) + totalRound;
+      }
+      updateLeaderboard(); updateDangerZone(); updateRoster();
+      state.currentAgentIndex++;
+      if (state.currentAgentIndex < state.activeAgents.length) runNextAgent();
+      else finishRound();
+    }
+
+    // ============================================================
+    // ANIMATION ENGINE
+    // ============================================================
+    function animateSteps(agent, task, steps, totalRound, elapsed, onDone) {
+      const delayMs = Math.max(5, Math.floor(60 / state.speed));
+      let i = 0;
+      let explored = [];
+      let finalPath = null;
+      let pathDrawn = false;
+
+      // Init canvas
+      const canvas = document.getElementById(task.canvas);
+      const ctx = canvas.getContext('2d');
+
+      if (task.type === 'maze' || task.type === 'gauntlet') {
+        drawMaze(ctx, canvas, currentMaze || currentGauntlet?.grid, agent, explored, null);
+      } else if (task.type === 'treasure') {
+        drawGraph(ctx, canvas, currentGraph, agent, [], null);
+      } else if (task.type === 'peak') {
+        drawLandscape(ctx, canvas, currentLandscape, agent, []);
+      } else if (task.type === 'delivery') {
+        drawDelivery(ctx, canvas, currentCities, agent, []);
+      } else if (task.type === 'puzzle') {
+        drawPuzzle(ctx, canvas, currentPuzzle, agent);
+      } else if (task.type === 'game') {
+        drawGame(ctx, canvas, Array(9).fill(null), agent, null);
+      }
+
+      const total = steps.filter(s => s.type === 'explore' || s.type === 'visit' || s.type === 'move' || s.type === 'state' || s.type === 'position' || s.type === 'population').length || 1;
+
+      const taskSoundTypes = {
+        'maze': { explore: 'maze_explore', done: 'maze_path' },
+        'gauntlet': { explore: 'gauntlet_explore', done: 'gauntlet_path' },
+        'treasure': { explore: 'treasure_explore', done: 'treasure_path' },
+        'puzzle': { explore: 'puzzle_state', done: 'puzzle_solved' },
+        'game': { explore: 'game_play', done: 'game_result' },
+        'peak': { explore: 'peak_test', better: 'peak_higher' },
+        'delivery': { explore: 'delivery_test', better: 'delivery_better' }
+      };
+
+      let lastFit = 0;
+
+      const processStep = () => {
+        if (i >= steps.length) {
+          // Animate path
+          if (finalPath && !pathDrawn) {
+            pathDrawn = true;
+            animatePath(agent, task, finalPath, () => {
+              setStatValues(agent.color, steps.filter(s => s.type === 'explore' || s.type === 'visit' || s.type === 'position' || s.type === 'state' || s.type === 'population').length, finalPath?.length || 0, totalRound, elapsed);
+              onDone();
+            });
+          } else {
+            setStatValues(agent.color, steps.filter(s => s.type === 'explore' || s.type === 'visit' || s.type === 'position' || s.type === 'state' || s.type === 'population').length, finalPath?.length || 0, totalRound, elapsed);
+            onDone();
+          }
+          return;
+        }
+
+        const step = steps[i++];
+        const progress = Math.min(1, i / total);
+        document.getElementById('viz-progress-fill').style.width = `${progress * 100}%`;
+
+        // SOUND TRIGGER
+        const sd = taskSoundTypes[task.type];
+        if (sd) {
+          if (step.type === 'explore' || step.type === 'visit' || step.type === 'position' || step.type === 'population') {
+            if (task.type === 'peak') {
+              if (i % Math.ceil(20 / delayMs) === 0) AudioEngine.play(sd.explore);
+              if (step.type === 'position' && step.fitness > lastFit) { AudioEngine.play(sd.better); lastFit = step.fitness; }
+            } else {
+              if (i % Math.ceil(30 / delayMs) === 0) AudioEngine.play(sd.explore);
+            }
+          } else if (step.type === 'state' || step.type === 'move') {
+            if (i % Math.ceil(40 / delayMs) === 0) AudioEngine.play(sd.explore);
+          } else if (step.type === 'result' || step.type === 'solved' || step.type === 'done') {
+            AudioEngine.play(sd.done);
+          }
+        }
+
+        if (step.type === 'explore' || step.type === 'visit' || step.type === 'position') {
+          explored.push({ r: step.r || 0, c: step.c || 0, id: step.id });
+          if (task.type === 'maze' || task.type === 'gauntlet') {
+            drawMaze(ctx, canvas, currentMaze || currentGauntlet?.grid, agent, explored, null, step.side);
+          } else if (task.type === 'treasure') {
+            drawGraph(ctx, canvas, currentGraph, agent, explored.map(e => e.id), null);
+          } else if (task.type === 'peak') {
+            drawLandscape(ctx, canvas, currentLandscape, agent, explored);
+          }
+          updateStatLive(agent.color, explored.length);
+        } else if (step.type === 'move') {
+          if (task.type === 'delivery') {
+            drawDelivery(ctx, canvas, currentCities, agent, step.path || []);
+          } else if (task.type === 'puzzle') {
+            drawPuzzle(ctx, canvas, step.tiles || currentPuzzle, agent);
+          }
+        } else if (step.type === 'state') {
+          drawPuzzle(ctx, canvas, step.tiles, agent);
+        } else if (step.type === 'population') {
+          drawLandscape(ctx, canvas, currentLandscape, agent, step.pop || []);
+        } else if (step.type === 'move' && task.type === 'game') {
+          drawGame(ctx, canvas, step.board, agent, null);
+        } else if (step.type === 'path' || step.type === 'full_path') {
+          finalPath = step.path;
+        } else if (step.type === 'result') {
+          if (task.type === 'game') {
+            drawGame(ctx, canvas, step.board, agent, step.result);
+          }
+        } else if (step.type === 'done') {
+          drawDelivery(ctx, canvas, currentCities, agent, step.path || []);
+          finalPath = null;
+        } else if (step.type === 'solved') {
+          drawPuzzle(ctx, canvas, [1, 2, 3, 4, 5, 6, 7, 8, 0], agent, true);
+          finalPath = null;
+        }
+
+        state.stepInterval = setTimeout(processStep, delayMs);
+      };
+
+      processStep();
+    }
+
+    function animatePath(agent, task, path, onDone) {
+      if (!path || !path.length) { onDone(); return; }
+      const canvas = document.getElementById(TASKS[state.round].canvas);
+      const ctx = canvas.getContext('2d');
+      let i = 0;
+      const drawNext = () => {
+        if (i >= path.length) { onDone(); return; }
+        const p = path[i++];
+        if (task.type === 'maze' || task.type === 'gauntlet') {
+          if (i % 2 === 0) AudioEngine.play('maze_path');
+          const grid = currentMaze || currentGauntlet?.grid;
+          const cellW = canvas.width / grid[0].length, cellH = canvas.height / grid.length;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(p[1] * cellW + 1, p[0] * cellH + 1, cellW - 2, cellH - 2);
+        } else if (task.type === 'treasure') {
+          if (i % 2 === 0) AudioEngine.play('treasure_path');
+        }
+        setTimeout(drawNext, 15);
+      };
+      drawNext();
+    }
+
+    function setStatValues(color, nodes, path, cost, elapsed) {
+      const ids = ['stat-nodes', 'stat-path', 'stat-cost', 'stat-time'];
+      const vals = [nodes, path, cost, elapsed + 'ms'];
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.color = color;
+        el.textContent = vals[i];
+        el.classList.remove('flicker');
+        void el.offsetWidth;
+        el.classList.add('flicker');
+      });
+    }
+
+    function updateStatLive(color, nodes) {
+      const el = document.getElementById('stat-nodes');
+      if (el) { el.textContent = nodes; el.style.color = color; }
+    }
+
+    // ============================================================
+    // DRAW FUNCTIONS
+    // ============================================================
+    function drawMaze(ctx, canvas, grid, agent, explored, path, side) {
+      if (!grid) return;
+      const rows = grid.length, cols = grid[0].length;
+      const cw = canvas.width / cols, ch = (canvas.height - 3) / rows;
+      ctx.fillStyle = '#050510'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (grid[r][c]) { ctx.fillStyle = '#0d0d0d'; ctx.fillRect(c * cw, r * ch, cw, ch); }
+        else { ctx.fillStyle = '#0f0f12'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.5; ctx.fillRect(c * cw, r * ch, cw, ch); ctx.strokeRect(c * cw, r * ch, cw, ch); }
+      }
+
+      // Explored
+      explored.forEach((e, i) => {
+        const col = (side === 'bwd' || i > explored.length / 2 && agent.id === 'bibfs') ? agent.color + '55' : agent.color + '40';
+        ctx.fillStyle = col;
+        ctx.fillRect(e.c * cw + 1, e.r * ch + 1, cw - 2, ch - 2);
+      });
+
+      // Start/end
+      ctx.fillStyle = '#00FF88'; ctx.fillRect(0 * cw, 1 * ch, cw, ch);
+      ctx.fillStyle = '#FF2D2D'; ctx.fillRect((cols - 1) * cw, (rows - 2) * ch, cw, ch);
+    }
+
+    function drawGraph(ctx, canvas, graph, agent, visitedIds, finalPath) {
+      if (!graph) return;
+      ctx.fillStyle = '#050510'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Grid
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+      // Edges
+      graph.edges.forEach(e => {
+        const a = graph.nodes[e.a], b = graph.nodes[e.b];
+        const visited = visitedIds.includes(e.a) && visitedIds.includes(e.b);
+        ctx.strokeStyle = visited ? agent.color : '#2a2a2a';
+        ctx.lineWidth = visited ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        // Weight label
+        ctx.fillStyle = '#333'; ctx.font = "10px 'Space Mono'"; ctx.textAlign = 'center';
+        ctx.fillText(e.cost, (a.x + b.x) / 2, (a.y + b.y) / 2 - 4);
+      });
+
+      // Nodes
+      graph.nodes.forEach((n, i) => {
+        const visited = visitedIds.includes(i);
+        ctx.fillStyle = visited ? agent.color + '99' : '#141414';
+        ctx.strokeStyle = i === graph.start ? '#00FF88' : i === graph.end ? '#FFE500' : visited ? agent.color : '#2a2a2a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(n.x, n.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F0F0F0'; ctx.font = "bold 11px 'Space Mono'"; ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y + 4);
+      });
+    }
+
+    function drawLandscape(ctx, canvas, land, agent, explored) {
+      if (!land) return;
+      const rows = land.length, cols = land[0].length;
+      const cw = canvas.width / cols, ch = (canvas.height - 3) / rows;
+
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const v = land[r][c] / 100;
+        // Fire gradient: black -> dark red -> orange -> yellow
+        const r2 = Math.floor(v > 0.5 ? (v - 0.5) * 2 * 255 : 0);
+        const g2 = Math.floor(v > 0.7 ? (v - 0.7) * 3.3 * 229 : 0);
+        const b2 = 0;
+        ctx.fillStyle = `rgb(${Math.min(255, r2)},${Math.min(255, g2)},${b2})`;
+        ctx.fillRect(c * cw, r * ch, cw, ch);
+      }
+
+      // Show explored positions (population or trail)
+      if (explored.length) {
+        if (explored[0].r !== undefined) {
+          // population or trail points
+          explored.forEach(e => {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(e.c * cw, e.r * ch, Math.max(4, cw), Math.max(4, ch));
+          });
+        }
+      }
+
+      // Global max marker
+      let maxVal = 0, mr = 0, mc = 0;
+      for (let r = 0; r < rows; r++)for (let c = 0; c < cols; c++)if (land[r][c] > maxVal) { maxVal = land[r][c]; mr = r; mc = c; }
+      ctx.fillStyle = '#FFE500'; ctx.font = "14px 'Bebas Neue'"; ctx.textAlign = 'center';
+      ctx.fillText('★', mc * cw + cw / 2, mr * ch + ch / 2 + 5);
+    }
+
+    function drawDelivery(ctx, canvas, cities, agent, pathSoFar) {
+      if (!cities) return;
+      ctx.fillStyle = '#050510'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Grid
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+      // Draw route
+      if (pathSoFar.length > 1) {
+        ctx.strokeStyle = agent.color; ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(pathSoFar[0].x, pathSoFar[0].y);
+        pathSoFar.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.stroke(); ctx.setLineDash([]);
+        // Dist labels
+        for (let i = 1; i < pathSoFar.length; i++) {
+          const d = Math.hypot(pathSoFar[i].x - pathSoFar[i - 1].x, pathSoFar[i].y - pathSoFar[i - 1].y).toFixed(0);
+          ctx.fillStyle = '#FFE500'; ctx.font = "10px 'Space Mono'"; ctx.textAlign = 'center';
+          ctx.fillText(d, (pathSoFar[i].x + pathSoFar[i - 1].x) / 2, (pathSoFar[i].y + pathSoFar[i - 1].y) / 2 - 6);
+        }
+      }
+
+      // City nodes
+      cities.forEach((city, i) => {
+        const inPath = pathSoFar.some(c => c.id === city.id);
+        ctx.fillStyle = inPath ? agent.color : '#141414';
+        ctx.strokeStyle = agent.color; ctx.lineWidth = 2;
+        ctx.fillRect(city.x - 18, city.y - 18, 36, 36);
+        ctx.strokeRect(city.x - 18, city.y - 18, 36, 36);
+        ctx.fillStyle = '#F0F0F0'; ctx.font = "bold 14px 'Bebas Neue'"; ctx.textAlign = 'center';
+        ctx.fillText(city.label, city.x, city.y + 5);
+      });
+    }
+
+    function drawPuzzle(ctx, canvas, tiles, agent, solved = false) {
+      if (!tiles) return;
+      const size = Math.min(canvas.width, canvas.height - 3) * 0.7;
+      const tileSize = size / 3, ox = (canvas.width - size) / 2, oy = (canvas.height - size) / 2;
+      ctx.fillStyle = '#050510'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      tiles.forEach((val, i) => {
+        const row = Math.floor(i / 3), col = i % 3;
+        const x = ox + col * tileSize, y = oy + row * tileSize;
+        if (val === 0) {
+          ctx.fillStyle = '#0f0f0f'; ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 2;
+          ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+          ctx.setLineDash([4, 4]); ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4); ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = solved ? '#001a00' : '#1a1a1a';
+          ctx.strokeStyle = solved ? '#00FF88' : agent.color; ctx.lineWidth = 2;
+          ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+          ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+          ctx.fillStyle = solved ? '#00FF88' : '#F0F0F0';
+          ctx.font = `bold ${Math.floor(tileSize * 0.4)}px 'Bebas Neue'`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(val, x + tileSize / 2, y + tileSize / 2);
+          ctx.textBaseline = 'alphabetic';
+        }
+      });
+
+      if (solved) {
+        ctx.fillStyle = 'rgba(0,255,136,0.15)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00FF88'; ctx.font = "48px 'Bebas Neue'"; ctx.textAlign = 'center';
+        ctx.fillText('SOLVED', canvas.width / 2, oy - 20);
+      }
+    }
+
+    function drawGame(ctx, canvas, board, agent, result) {
+      const size = Math.min(canvas.width, canvas.height - 3) * 0.55;
+      const ox = (canvas.width - size) / 2, oy = (canvas.height - size) / 2;
+      const cell = size / 3;
+      ctx.fillStyle = '#050510'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid lines
+      ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 3;
+      for (let i = 1; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + i * cell, oy); ctx.lineTo(ox + i * cell, oy + size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy + i * cell); ctx.lineTo(ox + size, oy + i * cell); ctx.stroke();
+      }
+
+      // Marks
+      board.forEach((mark, i) => {
+        if (!mark) return;
+        const row = Math.floor(i / 3), col = i % 3;
+        const cx = ox + col * cell + cell / 2, cy = oy + row * cell + cell / 2, r = cell * 0.35;
+        if (mark === 'O') { // agent (minimax) — agent color
+          ctx.strokeStyle = agent.color; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        } else { // X — white/opponent
+          ctx.strokeStyle = '#F0F0F0'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
+        }
+      });
+
+      if (result) {
+        ctx.fillStyle = result === 'WIN' ? 'rgba(0,255,136,0.15)' : result === 'LOSS' ? 'rgba(255,45,45,0.15)' : 'rgba(255,229,0,0.1)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = result === 'WIN' ? '#00FF88' : result === 'LOSS' ? '#FF2D2D' : '#FFE500';
+        ctx.font = "72px 'Bebas Neue'"; ctx.textAlign = 'center';
+        ctx.fillText(result, canvas.width / 2, oy - 20);
+      }
+    }
+
+    // ============================================================
+    // FINISH ROUND
+    // ============================================================
+    function finishRound() {
+      state.animating = false;
+      document.getElementById('btn-skip').classList.remove('visible');
+      document.getElementById('btn-next').classList.remove('visible');
+      document.getElementById('viz-label').style.display = 'none';
+      document.getElementById('viz-agent-name').style.display = 'none';
+      document.getElementById('ctrl-status').textContent = 'ROUND COMPLETE';
+
+      // Show results after short delay
+      setTimeout(() => {
+        showResultsScreen();
+      }, 800);
+    }
+
+    // ============================================================
+    // RESULTS SCREEN
+    // ============================================================
+    function showResultsScreen() {
+      showScreen('screen-results');
+
+      document.getElementById('results-title').textContent = `ROUND ${String(state.round + 1).padStart(2, '0')} — RESULTS`;
+
+      // Sort by round score desc
+      const sorted = [...state.roundScores].sort((a, b) => b.roundScore - a.roundScore);
+      const tbody = document.getElementById('results-tbody');
+      tbody.innerHTML = '';
+
+      const eliminated = sorted[sorted.length - 1];
+
+      sorted.forEach((r, i) => {
+        const agent = AGENTS.find(a => a.id === r.agentId);
+        const isElim = i === sorted.length - 1;
+        const isDanger = i >= sorted.length - 2;
+        const tr = document.createElement('tr');
+        tr.className = i === 0 ? 'rank1' : i === 1 || i === 2 ? 'rank2' : isElim ? 'eliminated-row' : isDanger ? 'danger-row' : '';
+
+        tr.innerHTML = `
+      <td>${i === 0 ? `<span class="rank-gold">01</span>` : `<span class="rank-danger" style="color:${isElim ? 'var(--red)' : 'var(--text3)'}">${String(i + 1).padStart(2, '0')}</span>`}</td>
+      <td><span class="agent-color-dot" style="background:${agent.color};"></span>${agent.name}</td>
+      <td class="mono" style="color:${agent.color};">${r.nodes}</td>
+      <td class="mono" style="color:${agent.color};">${r.pathLen || '—'}</td>
+      <td class="mono" style="color:${agent.color};">${r.cost || '—'}</td>
+      <td class="mono" style="color:${agent.color};">${r.audience.toFixed(1)}%</td>
+      <td class="mono" style="color:${agent.color};font-weight:bold;">${r.roundScore}</td>
+      <td class="mono" style="color:${i === 0 ? 'var(--yellow)' : agent.color};">${state.scores[r.agentId] || 0}</td>
+    `;
+        tbody.appendChild(tr);
+
+        // Animate in
+        setTimeout(() => { tr.classList.add('revealed'); }, 150 * i + 300);
+      });
+
+      // Danger zone after table
+      const dangerSection = document.getElementById('danger-section');
+      dangerSection.style.display = 'block';
+
+      // Progress bar animation
+      setTimeout(() => {
+        document.getElementById('calc-fill').style.width = '100%';
+      }, sorted.length * 150 + 500);
+
+      // Vote bars
+      const voteBars = document.getElementById('vote-bars');
+      voteBars.innerHTML = '';
+      const dangerAgents = sorted.slice(-2);
+      dangerAgents.forEach(r => {
+        const agent = AGENTS.find(a => a.id === r.agentId);
+        const votePercent = r === dangerAgents[0] ? Math.floor(Math.random() * 30 + 30) : Math.floor(Math.random() * 25 + 5);
+        const div = document.createElement('div');
+        div.className = 'vote-item';
+        div.innerHTML = `
+      <div class="vote-label">
+        <span>AGENT: <strong style="color:#F0F0F0;">${agent.name}</strong></span>
+        <span>${votePercent}% VOTE TO SAVE</span>
+      </div>
+      <div class="vote-bar"><div class="vote-bar-fill" id="vf-${agent.id}"></div></div>
+    `;
+        voteBars.appendChild(div);
+        setTimeout(() => {
+          document.getElementById(`vf-${agent.id}`).style.width = `${votePercent}%`;
+        }, sorted.length * 150 + 1800);
+      });
+
+      // Save token button
+      const saveBtn = document.getElementById('btn-save');
+      if (!state.saveTokenAvailable || state.saveTokenUsed) {
+        saveBtn.disabled = true; saveBtn.style.opacity = '0.3';
+        saveBtn.textContent = state.saveTokenUsed ? '[ TOKEN SPENT ]' : '[ TOKEN UNAVAILABLE ]';
+      } else {
+        saveBtn.disabled = false; saveBtn.style.opacity = '1';
+        saveBtn.textContent = '[ 🛡 DEPLOY SAVE TOKEN ]';
+      }
+
+      // Show continue button after delay
+      setTimeout(() => {
+        const btn = document.getElementById('btn-continue-results');
+        btn.style.display = 'block';
+      }, sorted.length * 150 + 3000);
+
+      state.pendingElimination = eliminated;
+    }
+
+    function openSaveModal() {
+      AudioEngine.play('btn_save_open');
+      const list = document.getElementById('save-modal-list');
+      list.innerHTML = '';
+
+      const sorted = [...state.roundScores].sort((a, b) => b.roundScore - a.roundScore); // Highest to lowest
+      sorted.forEach(r => {
+        const agent = AGENTS.find(a => a.id === r.agentId);
+        const btn = document.createElement('button');
+        btn.className = 'btn-confirm';
+        btn.style.width = '100%';
+        btn.style.textAlign = 'left';
+        btn.style.display = 'flex';
+        btn.style.justifyContent = 'space-between';
+        btn.style.alignItems = 'center';
+        btn.style.padding = '12px 16px';
+        const isPending = (state.pendingElimination?.agentId === r.agentId);
+        btn.innerHTML = `<span style="color:${agent.color}; font-weight:bold;">${agent.name}</span> <span><span style="color:var(--text2); margin-right:10px;">${r.roundScore} PTS</span> <span style="color:var(--red); font-weight:bold;">${isPending ? '⚠️ DANGER' : ''}</span></span>`;
+        btn.onclick = () => confirmSave(r.agentId);
+        list.appendChild(btn);
+      });
+
+      document.getElementById('save-modal').classList.add('open');
+    }
+    function closeSaveModal() {
+      AudioEngine.play('btn_save_cancel');
+      document.getElementById('save-modal').classList.remove('open');
+    }
+
+    function confirmSave(agentId) {
+      AudioEngine.play('btn_save_confirm');
+      closeSaveModal();
+      state.saveTokenAvailable = false;
+      state.saveTokenUsed = true;
+      document.getElementById('btn-save').disabled = true;
+      document.getElementById('save-token-header').classList.add('used');
+      document.getElementById('save-token-header').textContent = '[ TOKEN SPENT ]';
+
+      // If we saved the pending agent, reassign elimination to next lowest (who isn't them)
+      if (state.pendingElimination && state.pendingElimination.agentId === agentId) {
+        const sorted = [...state.roundScores].sort((a, b) => a.roundScore - b.roundScore); // Lowest first
+        const nextElim = sorted.find(r => r.agentId !== agentId);
+        if (nextElim) {
+          state.pendingElimination = nextElim;
+        }
+      }
+
+      const agent = AGENTS.find(a => a.id === agentId);
+      document.getElementById('btn-save').textContent = `[ SAVED: ${agent.short} ]`;
+      document.getElementById('btn-save').style.color = agent.color;
+
+      // Visual feedback
+      const tbody = document.getElementById('results-tbody');
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach(row => {
+        if (row.innerHTML.includes(agent.name)) {
+          row.style.borderLeftColor = '#00FF88';
+          row.style.background = 'rgba(0,255,136,0.05)';
+          const savedCell = row.querySelector('td:nth-child(2)');
+          if (savedCell && !savedCell.innerHTML.includes('SAVED')) {
+            savedCell.innerHTML += ' <span style="color:#00FF88;font-size:11px; margin-left:6px;">SAVED ✓</span>';
+          }
+        }
+      });
+    }
+
+    // ============================================================
+    // ELIMINATION SCREEN
+    // ============================================================
+    // ============================================================
+    // ELIMINATION FLOW — check if USER is the one being eliminated
+    // ============================================================
+    function checkAndGoToElimination() {
+      AudioEngine.play('btn_proceed_elim');
+      const elimData = state.pendingElimination;
+      if (elimData && elimData.agentId === userSetup.algoId && !userSetup.isEliminated && !userSetup.isSpectating) {
+        showEliminationCheck();
+      } else {
+        goToElimination();
+      }
+    }
+
+    function showEliminationCheck() {
+      document.getElementById('elim-check-username').textContent = userSetup.name;
+      document.getElementById('elim-check-result').textContent = '';
+      document.getElementById('elim-check-result').style.color = '';
+      document.getElementById('btn-elim-check-continue').classList.remove('visible');
+      document.getElementById('vote-arena-fill').style.width = '0%';
+      document.getElementById('vote-pct-display').textContent = '0%';
+      document.getElementById('vote-pct-display').style.color = 'var(--red)';
+      showScreen('screen-elim-check');
+
+      const targetVote = 38 + Math.random() * 28; // 38–66%, genuinely uncertain
+      const saved = targetVote > 50;
+      const DURATION = 15000;
+      const TICKS = 150;
+      let tick = 0;
+      let timerSecs = 15;
+
+      const timerLabel = document.getElementById('vote-timer-label');
+      const timerCountdown = setInterval(() => {
+        timerSecs--;
+        if (timerLabel) timerLabel.textContent = `${Math.max(0, timerSecs)}s REMAINING`;
+        if (timerSecs <= 0) clearInterval(timerCountdown);
+      }, 1000);
+
+      const fillInterval = setInterval(() => {
+        tick++;
+        const progress = tick / TICKS;
+        const current = targetVote * progress;
+        document.getElementById('vote-arena-fill').style.width = `${current}%`;
+        document.getElementById('vote-pct-display').textContent = `${current.toFixed(0)}%`;
+        document.getElementById('vote-pct-display').style.color = current >= 50 ? 'var(--green)' : 'var(--red)';
+        if (tick % 3 === 0) AudioEngine.play('audience_tick'); // Sound every 300ms
+        if (tick >= TICKS) clearInterval(fillInterval);
+      }, DURATION / TICKS);
+
+      setTimeout(() => {
+        clearInterval(fillInterval);
+        clearInterval(timerCountdown);
+        document.getElementById('vote-arena-fill').style.width = `${targetVote}%`;
+        document.getElementById('vote-pct-display').textContent = `${targetVote.toFixed(0)}%`;
+        if (timerLabel) timerLabel.textContent = 'VOTE CLOSED';
+        if (saved) {
+          AudioEngine.play('game_result');
+          userSetup.audienceSaved = true;
+          document.getElementById('elim-check-result').textContent = '🟢 THE AUDIENCE HAS SAVED YOU!';
+          document.getElementById('elim-check-result').style.color = 'var(--green)';
+          document.getElementById('btn-elim-check-continue').textContent = 'ENTER SECRET ROOM →';
+          document.getElementById('btn-elim-check-continue').classList.add('visible');
+          // Find next-worst to eliminate instead
+          const sorted = [...state.roundScores].sort((a, b) => a.roundScore - b.roundScore);
+          if (sorted.length > 1) state.pendingElimination = sorted[1];
+        } else {
+          userSetup.isEliminated = true;
+          document.getElementById('elim-check-result').textContent = '🔴 THE AUDIENCE HAS SPOKEN';
+          document.getElementById('elim-check-result').style.color = 'var(--red)';
+          document.getElementById('btn-elim-check-continue').textContent = 'ACCEPT ELIMINATION';
+          document.getElementById('btn-elim-check-continue').classList.add('visible');
+        }
+      }, DURATION);
+    }
+
+    function afterAudienceVote() {
+      if (userSetup.isEliminated && !userSetup.audienceSaved) {
+        AudioEngine.play('btn_elim_accept');
+        // User was NOT saved
+        goToElimination(); // show elim screen for user, then game over
+      } else {
+        AudioEngine.play('btn_continue_round');
+        // User WAS saved — eliminate next-worst instead, user continues
+        goToElimination();
+      }
+    }
+
+    function goToElimination() {
+      // Check for winner condition
+      if (state.activeAgents.length <= 2 && state.round >= TASKS.length - 1) {
+        showWinnerScreen();
+        return;
+      }
+
+      showScreen('screen-elimination');
+
+      const elimData = state.pendingElimination;
+      if (!elimData) { continueAfterElim(); return; }
+
+      const agent = AGENTS.find(a => a.id === elimData.agentId);
+      if (!agent) { continueAfterElim(); return; }
+
+      document.getElementById('elim-name').textContent = agent.name;
+      document.getElementById('elim-name').style.color = agent.color;
+      document.getElementById('elim-block').style.borderColor = agent.color;
+
+      const survived = state.round;
+      const bestRank = Math.min(...(state.agentRankHistory[agent.id] || [1]).filter(r => r > 0), 8);
+      document.getElementById('elim-stats').textContent = `SURVIVED · ${survived} ROUND${survived !== 1 ? 'S' : ''} · BEST RANK: #${bestRank} · FINAL SCORE: ${state.scores[agent.id] || 0}`;
+      document.getElementById('elim-farewell').textContent = agent.farewell;
+
+      const block = document.getElementById('elim-block');
+      block.classList.remove('gray');
+      const stamp = document.getElementById('elim-stamp');
+      stamp.classList.remove('active');
+      stamp.style.opacity = '0';
+      document.getElementById('btn-continue-elim').classList.remove('visible');
+      document.getElementById('secret-room-overlay').classList.remove('active');
+
+      const secretRoomRound = state.round >= 2 && state.round <= 4 && !state.secretRoomUsed && Math.random() < 0.35;
+
+      setTimeout(() => {
+        block.classList.add('shake');
+        setTimeout(() => {
+          block.classList.remove('shake');
+          stamp.classList.add('active');
+          stamp.style.opacity = '1';
+          AudioEngine.play('elim_stamp');
+          setTimeout(() => {
+            block.classList.add('gray');
+            if (secretRoomRound) {
+              state.secretRoomUsed = true;
+              state.secretRoomAgent = agent;
+              setTimeout(() => {
+                document.getElementById('secret-room-overlay').classList.add('active');
+                block.style.borderColor = '#FFE500';
+              }, 600);
+            }
+            state.eliminatedAgents.push(agent);
+            state.activeAgents = state.activeAgents.filter(a => a.id !== agent.id);
+            const sorted = [...state.activeAgents].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+            sorted.forEach((a, i) => {
+              if (!state.agentRankHistory[a.id]) state.agentRankHistory[a.id] = [];
+              state.agentRankHistory[a.id].push(i + 1);
+            });
+            // If the eliminated agent is the USER and not saved → show game over after continue
+            if (agent.id === userSetup.algoId && userSetup.isEliminated) {
+              setTimeout(() => {
+                document.getElementById('btn-continue-elim').classList.add('visible');
+                document.getElementById('btn-continue-elim').textContent = 'VIEW FINAL STATS →';
+                document.getElementById('btn-continue-elim').onclick = showGameOverScreen;
+              }, 1500);
+            } else {
+              setTimeout(() => {
+                document.getElementById('btn-continue-elim').classList.add('visible');
+              }, secretRoomRound ? 3500 : 1500);
+            }
+          }, 800);
+        }, 400);
+      }, 1200);
+    }
+
+    function continueAfterElim() {
+      AudioEngine.play('btn_continue_round');
+      state.round++;
+      if (state.round >= TASKS.length || state.activeAgents.length <= 1) {
+        showWinnerScreen();
+      } else if (userSetup.isSpectating) {
+        showScreen('screen-main');
+        setupRound();
+      } else {
+        showStrategyScreen();
+      }
+    }
+
+    function showGameOverScreen() {
+      showScreen('screen-gameover');
+      const userAgent = AGENTS.find(a => a.id === userSetup.algoId);
+      document.getElementById('gameover-sub').textContent = `${userSetup.name} — SIMULATION TERMINATED`;
+      const journey = document.getElementById('gameover-journey');
+      journey.innerHTML = [
+        { label: 'ROUNDS SURVIVED', val: state.round },
+        { label: 'TOTAL SCORE', val: state.scores[userSetup.algoId] || 0 },
+        { label: 'BEST ROUND', val: Math.max(0, ...state.roundScores.filter(r => r.agentId === userSetup.algoId).map(r => r.roundScore)) },
+      ].map(s => `<div class="gameover-stat"><div class="gameover-stat-label">${s.label}</div><div class="gameover-stat-val" style="color:${userAgent?.color || 'var(--yellow)'}">${s.val}</div></div>`).join('');
+      const rounds = document.getElementById('gameover-rounds');
+      rounds.innerHTML = '';
+      const history = state.agentRankHistory[userSetup.algoId] || [];
+      TASKS.slice(0, state.round).forEach((task, i) => {
+        const rank = history[i] || '?';
+        const node = document.createElement('div');
+        node.className = 'gameover-round-node';
+        node.style.borderColor = rank === 1 ? 'var(--yellow)' : 'var(--border)';
+        node.innerHTML = `<span class="gameover-round-label">R${i + 1}</span><span class="gameover-round-rank" style="color:${rank === 1 ? 'var(--yellow)' : 'var(--text2)'}">#${rank}</span>`;
+        rounds.appendChild(node);
+      });
+    }
+
+    function spectateGame() {
+      AudioEngine.play('btn_spectate');
+      userSetup.isSpectating = true;
+      continueAfterElim();
+    }
+
+    // ============================================================
+    // WINNER SCREEN
+    // ============================================================
+    function showWinnerScreen() {
+      showScreen('screen-winner');
+
+      const winner = state.activeAgents.length > 0
+        ? state.activeAgents.sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0))[0]
+        : AGENTS.find(a => a.id === 'astar');
+
+      document.getElementById('winner-name').textContent = winner.name;
+      document.getElementById('winner-name').style.color = winner.color;
+      document.getElementById('winner-card').style.borderColor = winner.color;
+      document.getElementById('winner-score').textContent = `TOTAL SCORE: ${state.scores[winner.id] || 0}`;
+
+      // Stats
+      const statsData = [
+        { label: 'ROUNDS SURVIVED', val: state.round },
+        { label: 'TOTAL SCORE', val: state.scores[winner.id] || 0 },
+        { label: 'TASKS WON', val: state.roundScores.filter(r => r.agentId === winner.id).length },
+        { label: 'NODES EXPLORED', val: state.roundScores.filter(r => r.agentId === winner.id).reduce((s, r) => s + r.nodes, 0) },
+        { label: 'AUDIENCE VOTES', val: state.roundScores.filter(r => r.agentId === winner.id).reduce((s, r) => s + r.audience, 0).toFixed(1) + '%' },
+        { label: 'BEST ROUND SCORE', val: Math.max(...state.roundScores.filter(r => r.agentId === winner.id).map(r => r.roundScore), 0) },
+      ];
+      const statsEl = document.getElementById('winner-stats');
+      statsEl.innerHTML = statsData.map(s => `
+    <div class="winner-stat">
+      <div class="winner-stat-label">${s.label}</div>
+      <div class="winner-stat-val" style="color:${winner.color};">${s.val}</div>
+    </div>
+  `).join('');
+
+      // Journey
+      const journey = document.getElementById('journey-row');
+      journey.innerHTML = '';
+      const winnerHistory = state.agentRankHistory[winner.id] || [];
+      TASKS.slice(0, state.round).forEach((task, i) => {
+        const rank = winnerHistory[i] || '?';
+        const isBest = rank === 1;
+        const node = document.createElement('div');
+        node.className = `journey-node ${isBest ? 'best' : ''}`;
+        node.innerHTML = `<span class="journey-round">R${i + 1}</span><span class="journey-rank" style="color:${isBest ? 'var(--yellow)' : 'var(--text2)'};">#${rank}</span>`;
+        journey.appendChild(node);
+      });
+
+      // Confetti
+      startConfetti(winner.color);
+    }
+
+    // ============================================================
+    // CONFETTI
+    // ============================================================
+    function startConfetti(winnerColor) {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#FFE500', '#FF6B00', '#00CFFF', '#FF2D2D', '#00FF88', '#FF00AA', '#C084FC', '#FF9900', winnerColor];
+      const particles = Array.from({ length: 200 }, () => ({
+        x: canvas.width / 2 + Math.random() * 200 - 100, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 12, vy: -(Math.random() * 12 + 4),
+        w: Math.random() * 8 + 2, h: Math.random() * 14 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2, rotV: (Math.random() - 0.5) * 0.2,
+        gravity: 0.3, life: 1
+      }));
+      const loop = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rot += p.rotV; p.life -= 0.005;
+          if (p.y > canvas.height) { p.y = canvas.height / 2; p.vy = -(Math.random() * 10 + 4); p.x = Math.random() * canvas.width; p.life = 1; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    // ============================================================
+    // RESET
+    // ============================================================
+    function resetGame() {
+      AudioEngine.play('btn_reset');
+      // Reset full game and user state
+      userSetup = { name: '', algoId: null, strategyMultiplier: 1.0, isEliminated: false, isSpectating: false, audienceSaved: false };
+      // Restore original agent names
+      AGENTS.forEach(a => { a.name = a.botName; a.isUser = false; });
+      state = {
+        round: 0, activeAgents: [...AGENTS], eliminatedAgents: [],
+        scores: {}, roundScores: [], currentAgentIndex: 0,
+        animating: false, speed: 2, saveTokenAvailable: true, saveTokenUsed: false,
+        secretRoomUsed: false, secretRoomAgent: null,
+        agentRankHistory: {}, animFrame: null, stepInterval: null, pendingElimination: null,
+      };
+      AGENTS.forEach(a => { state.scores[a.id] = 0; state.agentRankHistory[a.id] = []; });
+      document.getElementById('save-token-header').classList.remove('used');
+      document.getElementById('save-token-header').textContent = '[ SAVE TOKEN: READY ]';
+      // Clear setup form
+      const nameInput = document.getElementById('setup-name');
+      if (nameInput) nameInput.value = '';
+      document.querySelectorAll('.algo-card').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('.algo-card-preview').forEach(p => { p.textContent = ''; });
+      const enterBtn = document.getElementById('setup-enter-btn');
+      if (enterBtn) enterBtn.classList.remove('ready');
+      AudioEngine.play('ui_transition');
+      showScreen('screen-setup');
+    }
+  </script>
+</body>
+
+</html>
