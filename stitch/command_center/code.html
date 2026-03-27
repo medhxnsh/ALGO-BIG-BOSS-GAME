@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Bebas+Neue&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ffe500",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#23210f",
+                        "terminal-bg": "#0f0f0f",
+                        "surface": "#1e1e1e",
+                        "danger": "#ff3b3b"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"],
+                        "bebas": ["Bebas Neue"],
+                        "mono": ["Space Mono"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+    </style>
+</head>
+<body class="bg-background-dark font-display text-slate-100 min-h-screen overflow-hidden flex flex-col">
+<div class="crt-overlay"></div>
+<!-- Header Bar -->
+<header class="h-[56px] bg-terminal-bg border-b-2 border-primary flex items-center justify-between px-6 z-50">
+<div class="flex items-center gap-8">
+<h1 class="font-bebas text-2xl tracking-widest text-primary">AI HOUSE</h1>
+<div class="flex items-center gap-4 text-xs font-mono">
+<span class="bg-primary/10 border border-primary/30 px-3 py-1 rounded">ROUND 01/07</span>
+<span class="text-slate-400">[8] ACTIVE</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 px-3 py-1 bg-red-600/20 border border-red-600/50 rounded animate-pulse">
+<span class="w-2 h-2 bg-red-600 rounded-full"></span>
+<span class="text-xs font-bold font-mono text-red-500">LIVE ●</span>
+</div>
+<span class="material-icons text-primary cursor-pointer">settings</span>
+</div>
+</header>
+<div class="flex-1 flex overflow-hidden">
+<!-- Left Sidebar: Roster -->
+<aside class="w-[220px] bg-terminal-bg border-r border-primary/20 flex flex-col p-4">
+<h2 class="font-bebas text-lg tracking-widest mb-4 flex items-center gap-2">
+<span class="material-icons text-primary text-sm">group</span>
+                HOUSEMATES
+            </h2>
+<div class="flex flex-col gap-2 overflow-y-auto">
+<div class="group flex items-center gap-3 p-2 border border-primary/10 hover:border-primary/50 transition-colors bg-surface/40">
+<div class="w-4 h-4 bg-primary shadow-[0_0_10px_rgba(255,229,0,0.4)]"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none">A-STAR</div>
+<div class="font-mono text-[10px] text-primary">8,420 PTS</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 border border-white/5 bg-surface/20">
+<div class="w-4 h-4 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.4)]"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none text-slate-300">BFS_TRAVERSER</div>
+<div class="font-mono text-[10px] text-slate-500">7,100 PTS</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 border border-white/5 bg-surface/20">
+<div class="w-4 h-4 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none text-slate-300">DFS_RUNNER</div>
+<div class="font-mono text-[10px] text-slate-500">6,850 PTS</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 border border-white/5 bg-surface/20">
+<div class="w-4 h-4 bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.4)]"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none text-slate-300">DIJKSTRA_V1</div>
+<div class="font-mono text-[10px] text-slate-500">5,900 PTS</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 border border-white/5 bg-surface/20">
+<div class="w-4 h-4 bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.4)]"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none text-slate-300">GREEDY_BOT</div>
+<div class="font-mono text-[10px] text-slate-500">4,200 PTS</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 border border-white/5 bg-surface/20 opacity-60">
+<div class="w-4 h-4 bg-pink-500"></div>
+<div class="flex-1">
+<div class="font-bebas text-md leading-none text-slate-400">BRUTE_FORCE</div>
+<div class="font-mono text-[10px] text-slate-600">ELIMINATED</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Stage -->
+<main class="flex-1 flex flex-col bg-background-dark p-6 relative overflow-hidden">
+<!-- Task Banner -->
+<div class="mb-6 border-l-4 border-primary pl-4 py-1">
+<h3 class="font-bebas text-3xl tracking-tighter">MAZE NAVIGATOR</h3>
+<p class="text-[10px] font-mono text-slate-400 tracking-widest uppercase">Objective: Find the exit node using minimum energy units.</p>
+</div>
+<!-- Visualizer Stage -->
+<div class="flex-1 bg-terminal-bg border-2 border-surface relative rounded-lg overflow-hidden flex items-center justify-center">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/5 to-transparent"></div>
+<!-- Mock Grid for Visualizer -->
+<div class="grid grid-cols-24 grid-rows-16 gap-1 p-8 opacity-40">
+<div class="w-6 h-6 border border-white/10 rounded-sm"></div>
+<!-- Repeat grid units for visual effect -->
+<script>
+                        for(let i=0; i<300; i++) document.write('<div class="w-4 h-4 border border-white/5 bg-white/5 rounded-sm"></div>');
+                    </script>
+</div>
+<!-- Central Focus -->
+<div class="absolute flex flex-col items-center">
+<div class="w-32 h-32 border-2 border-primary/20 flex items-center justify-center relative">
+<div class="absolute inset-0 border border-primary animate-pulse"></div>
+<span class="material-icons text-primary text-5xl">grid_view</span>
+</div>
+<p class="mt-4 font-mono text-xs text-primary/70">INITIALIZING SPATIAL DATA...</p>
+</div>
+<img alt="Cyberpunk technical interface" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-20 pointer-events-none" data-alt="Dark abstract technical server room layout" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJA_wRZjoOO_Fo0gowR60HdCbZIiYyVCZ9S_d9bJ6_KyBxFF_yTRlJlv9LcKABs1dmHm9LmIqE78ZlnVRQ5SadZSgShZqWeC3c4_fS966IloUidD-xe-RO_5p9BvPiE4iAhO4toVrvHHddkyfWxVzui04qdLVGOJXKJsFTOHk6QGyHsBt0Ez33s3fy0sg0sILpU4mBfZkSE-kCNFEOLRnoRlMQ3moSxBwS6PXyz-SPEB6rJPLMOucCv1auPWjzXhLfrKaSt7p2l4c"/>
+</div>
+<!-- Control Strip -->
+<div class="h-16 mt-6 flex items-center justify-between px-6 bg-surface/50 border border-primary/10 rounded">
+<div class="flex items-center gap-4">
+<button class="bg-primary text-background-dark font-bebas text-lg px-8 py-2 rounded hover:brightness-110 transition-all flex items-center gap-2">
+<span class="material-icons text-sm">play_arrow</span>
+                        RUN ROUND
+                    </button>
+<div class="flex items-center gap-2 font-mono text-xs">
+<span class="text-slate-500 uppercase">Speed:</span>
+<div class="flex gap-1">
+<button class="w-8 h-8 border border-white/10 flex items-center justify-center hover:bg-white/10">1x</button>
+<button class="w-8 h-8 border border-primary bg-primary/20 text-primary flex items-center justify-center">2x</button>
+<button class="w-8 h-8 border border-white/10 flex items-center justify-center hover:bg-white/10">4x</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-6 font-mono text-[10px] text-slate-400">
+<div class="flex flex-col">
+<span>CPU LOAD</span>
+<div class="w-24 h-1 bg-white/10 mt-1">
+<div class="w-3/4 h-full bg-primary shadow-[0_0_5px_rgba(255,229,0,0.5)]"></div>
+</div>
+</div>
+<div class="flex flex-col">
+<span>MEMORY</span>
+<div class="w-24 h-1 bg-white/10 mt-1">
+<div class="w-1/2 h-full bg-primary shadow-[0_0_5px_rgba(255,229,0,0.5)]"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar -->
+<aside class="w-[260px] bg-terminal-bg border-l border-primary/20 flex flex-col">
+<!-- Live Feed Stats -->
+<div class="p-4 flex-1 border-b border-white/5">
+<h2 class="font-bebas text-lg tracking-widest mb-4">LIVE FEED</h2>
+<div class="space-y-4">
+<div class="bg-surface/30 p-3 border border-white/5">
+<div class="text-[10px] font-mono text-slate-500 uppercase">Nodes Explored</div>
+<div class="text-2xl font-bebas text-slate-100">1,204 <span class="text-xs text-primary">UNIT/S</span></div>
+</div>
+<div class="bg-surface/30 p-3 border border-white/5">
+<div class="text-[10px] font-mono text-slate-500 uppercase">Current Path Length</div>
+<div class="text-2xl font-bebas text-slate-100">842 <span class="text-xs text-primary">NODES</span></div>
+</div>
+<div class="bg-surface/30 p-3 border border-white/5">
+<div class="text-[10px] font-mono text-slate-500 uppercase">Heuristic Accuracy</div>
+<div class="text-2xl font-bebas text-slate-100">98.4<span class="text-xs text-primary">%</span></div>
+</div>
+</div>
+</div>
+<!-- Standings -->
+<div class="p-4 flex-1 overflow-hidden flex flex-col">
+<h2 class="font-bebas text-lg tracking-widest mb-3">STANDINGS</h2>
+<div class="flex-1 overflow-y-auto font-mono text-[10px] space-y-2">
+<div class="flex justify-between items-center py-1 border-b border-white/5">
+<span class="text-primary">01. A-STAR</span>
+<span class="text-slate-300">0.02s</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-white/5">
+<span class="text-slate-400">02. BFS_TRAV</span>
+<span class="text-slate-300">0.05s</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-white/5">
+<span class="text-slate-400">03. DFS_RUN</span>
+<span class="text-slate-300">0.09s</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-white/5">
+<span class="text-slate-400">04. DIJK_V1</span>
+<span class="text-slate-300">0.11s</span>
+</div>
+</div>
+</div>
+<!-- Danger Zone -->
+<div class="bg-danger/10 border-t-2 border-danger p-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-icons text-danger text-sm">warning</span>
+<span class="font-bebas text-lg tracking-widest text-danger">DANGER ZONE</span>
+</div>
+<div class="bg-black/40 p-2 border border-danger/30">
+<div class="flex justify-between items-center mb-1">
+<span class="font-mono text-[10px] text-danger">LOWEST SCORE:</span>
+<span class="font-mono text-[10px] font-bold text-danger">RAND_WALK</span>
+</div>
+<div class="w-full h-1 bg-white/10">
+<div class="w-1/4 h-full bg-danger"></div>
+</div>
+<p class="text-[8px] font-mono text-danger/70 mt-2 uppercase">Subject to immediate termination upon round completion.</p>
+</div>
+</div>
+</aside>
+</div>
+<!-- Status Bar -->
+<footer class="h-6 bg-primary px-4 flex items-center justify-between font-mono text-[10px] text-background-dark font-bold">
+<div class="flex gap-4">
+<span>SYSTEM_STABLE: 100%</span>
+<span>ENCRYPTION: AES-256</span>
+<span>SEED: 0xF329A1</span>
+</div>
+<div class="flex gap-4">
+<span>UTC 14:32:01</span>
+<span>SECURE CONNECTION</span>
+</div>
+</footer>
+</body></html>

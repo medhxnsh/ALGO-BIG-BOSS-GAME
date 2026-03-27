@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#ffe500",
+              "background-light": "#f8f8f5",
+              "background-dark": "#080808",
+              "danger": "#ff0000",
+            },
+            fontFamily: {
+              "display": ["Space Grotesk", "sans-serif"],
+              "impact": ["Bebas Neue", "cursive"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .red-vignette {
+            box-shadow: inset 0 0 150px rgba(255, 0, 0, 0.15);
+        }
+        .glitch-text {
+            text-shadow: 2px 0 #ff0000, -2px 0 #ffe500;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen relative overflow-x-hidden">
+<!-- CRT Effect Layers -->
+<div class="fixed inset-0 scanlines z-50 opacity-30"></div>
+<div class="fixed inset-0 red-vignette z-40 pointer-events-none"></div>
+<div class="layout-container flex h-full grow flex-col relative z-10">
+<!-- Navigation -->
+<header class="flex items-center justify-between border-b border-white/10 px-6 py-4 lg:px-20 bg-black/40 backdrop-blur-md">
+<div class="flex items-center gap-4">
+<div class="text-primary size-6">
+<span class="material-symbols-outlined text-3xl">grid_view</span>
+</div>
+<h2 class="text-xl font-bold leading-tight tracking-tight uppercase">AI HOUSE</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded">
+<span class="size-2 rounded-full bg-danger animate-pulse"></span>
+<span class="text-[10px] font-bold tracking-widest text-slate-400">STATUS: LIVE</span>
+</div>
+<button class="flex items-center justify-center rounded h-10 w-10 bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
+<span class="material-symbols-outlined text-white">notifications</span>
+</button>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-12">
+<!-- Sidebar Style Profile Overlay (Top Left) -->
+<div class="absolute top-24 left-6 hidden lg:flex flex-col gap-4 bg-black/20 p-4 border-l-2 border-primary/40">
+<div class="flex gap-3 items-center">
+<div class="bg-primary/20 p-1 rounded-full border border-primary/40">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 grayscale hover:grayscale-0 transition-all" data-alt="System Admin minimalist avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB5C_xK4qXuZ2XE9WO4wR5v4EX1Da45J_gpURVyRwycH0ZXKsm9KeQslBM2ZS1H9jbc5BUu9KAfnA4QoXOrA7v98JOJLCBINBNC8Hi-x_4AokxsOyxRnqq5E02D7L2oXxgbtys5OZPvMwuXQGkdFjCXszxFkeV1ZyHjQ44RfgEZLY932NYVrK_E2WKudFM9TeDdjwHQwabk2Ds_dE1mTCEc1hDzSpleCn28fEvyhGOsPln_CqIVwC0gZtGFexH4TEK40BzcCZJXWfw");'></div>
+</div>
+<div class="flex flex-col">
+<h1 class="text-white text-sm font-bold uppercase tracking-wider">System Admin</h1>
+<p class="text-primary text-[10px] font-bold">THEME_2 / OVERRIDE ACTIVE</p>
+</div>
+</div>
+</div>
+<!-- Main Tribunal Section -->
+<div class="flex flex-col items-center text-center max-w-4xl w-full">
+<h3 class="text-danger tracking-[6px] text-lg font-bold uppercase mb-2">TRIBUNAL</h3>
+<h1 class="text-slate-100 text-4xl md:text-6xl font-bold leading-tight tracking-tighter mb-12 uppercase">
+                    THE HOUSE HAS SPOKEN
+                </h1>
+<!-- Elimination Block -->
+<div class="relative group">
+<!-- The Block -->
+<div class="w-[280px] h-[120px] md:w-[400px] md:h-[160px] border-2 border-danger bg-danger/5 flex flex-col items-center justify-center relative overflow-hidden backdrop-blur-sm">
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle, #ff0000 1px, transparent 1px); background-size: 10px 10px;"></div>
+<span class="text-slate-500 text-[10px] tracking-[4px] uppercase mb-1">DESIGNATION</span>
+<h2 class="text-white text-3xl md:text-5xl font-bold tracking-tighter uppercase font-impact">DFS AGENT</h2>
+<div class="mt-2 w-12 h-0.5 bg-danger/50"></div>
+<!-- MASSIVE STAMP -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none rotate-[-8deg]">
+<span class="font-impact text-7xl md:text-9xl text-danger/80 border-8 border-danger/80 px-6 py-2 mix-blend-screen whitespace-nowrap opacity-90 scale-110">
+                                ELIMINATED
+                            </span>
+</div>
+</div>
+</div>
+<!-- Farewell Quote -->
+<div class="mt-12 max-w-md">
+<p class="text-slate-400 italic text-lg leading-relaxed font-light">
+                        "Went too deep. Couldn't find the way back."
+                    </p>
+</div>
+<!-- Secret Room Badge / Big Boss Override -->
+<div class="mt-20 flex flex-col items-center gap-4">
+<div class="bg-primary px-4 py-1 flex items-center gap-2 rounded-sm shadow-[0_0_15px_rgba(255,229,0,0.3)]">
+<span class="material-symbols-outlined text-black font-bold text-sm">security</span>
+<span class="text-black font-bold text-xs tracking-tighter uppercase">SECRET ROOM UNLOCKED</span>
+</div>
+<div class="glitch-text text-danger font-impact text-2xl md:text-4xl tracking-widest opacity-80 uppercase">
+                        BIGG BOSS OVERRIDE
+                    </div>
+</div>
+</div>
+</main>
+<!-- Footer / System Nav -->
+<footer class="px-6 py-8 flex justify-center gap-8 border-t border-white/5 bg-black/40">
+<div class="flex flex-col items-center gap-1 group cursor-pointer">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary transition-colors">home</span>
+<span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Home</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer">
+<span class="material-symbols-outlined text-danger">gavel</span>
+<span class="text-[10px] text-danger font-bold uppercase tracking-widest border-b border-danger">Tribunal</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary transition-colors">group</span>
+<span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Agents</span>
+</div>
+<div class="flex flex-col items-center gap-1 group cursor-pointer">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary transition-colors">memory</span>
+<span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">System</span>
+</div>
+</footer>
+<!-- HUD Decorative Elements -->
+<div class="fixed top-1/2 left-4 -translate-y-1/2 flex flex-col gap-2 pointer-events-none opacity-20 hidden xl:flex">
+<div class="w-1 h-8 bg-white"></div>
+<div class="w-1 h-2 bg-white/40"></div>
+<div class="w-1 h-2 bg-white/40"></div>
+</div>
+<div class="fixed top-1/2 right-4 -translate-y-1/2 flex flex-col gap-2 pointer-events-none opacity-20 hidden xl:flex">
+<div class="w-1 h-2 bg-white/40 text-right"></div>
+<div class="w-1 h-2 bg-white/40"></div>
+<div class="w-1 h-8 bg-white"></div>
+</div>
+</div>
+</body></html>

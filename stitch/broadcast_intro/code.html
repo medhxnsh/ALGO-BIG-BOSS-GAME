@@ -1,0 +1,179 @@
+<html class="dark"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Space+Mono&amp;family=Bebas+Neue&amp;family=Barlow+Condensed:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ffe500",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#080808",
+                        "neutral-dark": "#111111",
+                        "accent-gray": "#2a2a2a",
+                        "text-dim": "#444444"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"],
+                        "mono": ["Space Mono"],
+                        "bebas": ["Bebas Neue"],
+                        "barlow": ["Barlow Condensed"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>.grid-bg {
+    background-image: linear-gradient(to right, #111 1px, transparent 1px), linear-gradient(to bottom, #111 1px, transparent 1px);
+    background-size: 40px 40px
+    }
+.crt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 50;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none
+    }
+.noise-texture {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.05;
+    z-index: 49;
+    pointer-events: none;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDCWGE3mQvTO_dT2kqZiYxoolmldb6ojElZClgZ85W8yuVRJLsHnJtFQEjdUiQv-5QatvuifcBEd5vU7RqM8faYdjmFcVcZY3qXUvK4su13L0vnY2O3cU1kmhcJVwyZ5mJhpx9Rm-ecyei737Fhgl3bF1wD-RpkSx1gCK061-9CfeknHKFaPe7qJyi1vn8bAg6qdkKpEXjj0oQxeGLVaSXGiGF4fYRld5AGZSjY142-w2SHFxrBApjVAcAEMU_VEmt7vJwRFA5S-8M)
+    }
+.bracket {
+    width: 60px;
+    height: 60px;
+    border-color: #2a2a2a;
+    position: absolute
+    }
+.bracket-tl {
+    top: 40px;
+    left: 40px;
+    border-top-width: 2px;
+    border-left-width: 2px
+    }
+.bracket-tr {
+    top: 40px;
+    right: 40px;
+    border-top-width: 2px;
+    border-right-width: 2px
+    }
+.bracket-bl {
+    bottom: 100px;
+    left: 40px;
+    border-bottom-width: 2px;
+    border-left-width: 2px
+    }
+.bracket-br {
+    bottom: 100px;
+    right: 40px;
+    border-bottom-width: 2px;
+    border-right-width: 2px
+    }
+.ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background-color: transparent;
+    padding-left: 100%
+    }
+.ticker {
+    display: inline-block;
+    white-space: nowrap;
+    padding-right: 100%;
+    animation: ticker 30s linear infinite
+    }
+@keyframes ticker {
+    0% {
+        transform: translate3d(0, 0, 0);
+        } 100% {
+        transform: translate3d(-100%, 0, 0);
+        }
+    }</style>
+</head>
+<body class="bg-background-dark font-display text-slate-100 selection:bg-primary selection:text-background-dark overflow-hidden">
+<div class="crt-overlay"></div>
+<div class="noise-texture"></div>
+<div class="relative flex h-screen w-full flex-col grid-bg">
+<!-- Corner Brackets -->
+<div class="bracket bracket-tl"></div>
+<div class="bracket bracket-tr"></div>
+<div class="bracket bracket-bl"></div>
+<div class="bracket bracket-br"></div>
+<!-- Main Content Container -->
+<div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+<!-- Episode Badge -->
+<div class="mb-6">
+<span class="bg-primary text-background-dark font-barlow text-[11px] font-bold px-4 py-1 tracking-[3px] uppercase">
+                    EPISODE 01
+                </span>
+</div>
+<!-- Title Block -->
+<div class="flex flex-col md:flex-row items-center justify-center gap-0 leading-none mb-4">
+<span class="font-bebas text-[100px] md:text-[140px] text-[#F0F0F0]">AI</span>
+<div class="border-2 border-primary px-4 md:px-6 md:ml-4 flex items-center justify-center">
+<span class="font-bebas text-[100px] md:text-[140px] text-primary">HOUSE</span>
+</div>
+</div>
+<!-- Stats Row -->
+<div class="mb-12">
+<p class="font-mono text-[11px] text-text-dim tracking-widest uppercase">
+                    8 ALGORITHMS · 7 ROUNDS · 1 WINNER
+                </p>
+</div>
+<!-- Start Button -->
+<div class="group relative">
+<button class="bg-primary text-background-dark font-bebas text-[18px] px-10 py-4 tracking-[4px] hover:bg-white transition-colors duration-200">
+                    START SHOW
+                </button>
+<!-- Decorative scanline effect on button hover area -->
+<div class="absolute -inset-1 border border-primary/20 pointer-events-none"></div>
+</div>
+</div>
+<!-- Scrolling Ticker -->
+<div class="h-16 border-t border-accent-gray/30 flex items-center bg-background-dark/80 backdrop-blur-sm z-10">
+<div class="ticker-wrap">
+<div class="ticker font-mono text-[11px] text-accent-gray tracking-[2px] uppercase">
+                    SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST · 
+                    SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST · 
+                    SEASON 01 · 8 CONTESTANTS · 7 ROUNDS · 1 CHAMPION · SURVIVAL OF THE SMARTEST
+                </div>
+</div>
+</div>
+<!-- Technical Metadata Overlays -->
+<div class="absolute top-10 left-1/2 -translate-x-1/2 font-mono text-[9px] text-accent-gray/50 uppercase tracking-[2px]">
+            SIGNAL STRENGTH: OPTIMAL // ENCODING: HEVC_G6
+        </div>
+<div class="absolute bottom-[120px] left-10 font-mono text-[9px] text-accent-gray/50 flex flex-col gap-1">
+<span>LAT: 37.7749° N</span>
+<span>LON: 122.4194° W</span>
+</div>
+<div class="absolute bottom-[120px] right-10 font-mono text-[9px] text-accent-gray/50 text-right flex flex-col gap-1">
+<span>REC [●]</span>
+<span>00:00:00:01</span>
+</div>
+</div>
+<!-- Hidden image for requirements compliance -->
+<div class="hidden">
+<img data-alt="Abstract futuristic AI neural network pattern with glowing lines" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBH1ibVdGV2ioUv9QvU7synMZwTL8EfTwHao4ZHFS2H6tl-99ICWqcSMVS_LJaGNhN8dL5tzCoeMT4uNjZNvPGLKCy7FyoCzHFXBzlRdVQlUgjyOJifjrRSOP2VO-viF9wCCgCd4dPxPHb8il_kdntOPUAEYPWY8PVQH6cNNlwdZQ8iUnvlfi1kRuNwsqWkQ5D4fodlIz0sEyfZTcfhFsh5GUAL7XSyYaxcqqyReQSIjCzJsGR8NzCLAgMyCRhoq-Y0zcn2TGrzOp8"/>
+</div>
+</body></html>

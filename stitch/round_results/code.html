@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI HOUSE - ROUND RESULTS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ffe500",
+                        "danger": "#ff0000",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#1a190b",
+                        "neutral-dark": "#2a2814",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "accent": ["Bebas Neue", "cursive"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "0px",
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 0, 0, 0.1) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.3) 100%);
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen relative overflow-x-hidden">
+<div class="scanlines fixed inset-0 z-40 opacity-20"></div>
+<div class="crt-overlay"></div>
+<div class="layout-container flex h-full grow flex-col relative z-10">
+<!-- Header Section -->
+<header class="pt-10 px-6 lg:px-20 max-w-[1200px] mx-auto w-full">
+<div class="flex flex-col gap-2">
+<h1 class="font-accent text-[48px] leading-none tracking-wider text-primary">
+                    ROUND 01 — RESULTS
+                </h1>
+<div class="h-[2px] w-full bg-primary mb-8 opacity-80"></div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-6 lg:px-20 max-w-[1200px] mx-auto w-full pb-20">
+<!-- Results Table -->
+<div class="border border-primary/30 bg-background-dark/80 backdrop-blur-sm mb-12">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-primary/10 border-b border-primary/30 uppercase text-[12px] tracking-widest font-bold">
+<th class="px-6 py-4">Rank</th>
+<th class="px-6 py-4">Agent</th>
+<th class="px-6 py-4">Nodes</th>
+<th class="px-6 py-4">Path</th>
+<th class="px-6 py-4">Cost</th>
+<th class="px-6 py-4">Audience</th>
+<th class="px-6 py-4 text-right">Round Total</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/10">
+<!-- Winner Row -->
+<tr class="border-l-[3px] border-l-primary bg-primary/5">
+<td class="px-6 py-5 font-black text-primary italic">01</td>
+<td class="px-6 py-5 font-bold">AGENT ALPHA-7</td>
+<td class="px-6 py-5">142</td>
+<td class="px-6 py-5 text-primary/80">OPTIMIZED_V2</td>
+<td class="px-6 py-5">$1.2K</td>
+<td class="px-6 py-5">98.2K</td>
+<td class="px-6 py-5 text-right font-black text-primary">99.8</td>
+</tr>
+<tr>
+<td class="px-6 py-5 text-primary/40">02</td>
+<td class="px-6 py-5">AGENT SIGMA</td>
+<td class="px-6 py-5">138</td>
+<td class="px-6 py-5">DIRECT_X</td>
+<td class="px-6 py-5">$2.4K</td>
+<td class="px-6 py-5">85.1K</td>
+<td class="px-6 py-5 text-right">92.4</td>
+</tr>
+<tr>
+<td class="px-6 py-5 text-primary/40">03</td>
+<td class="px-6 py-5">NEURO_LINK</td>
+<td class="px-6 py-5">129</td>
+<td class="px-6 py-5">HEURISTIC</td>
+<td class="px-6 py-5">$3.1K</td>
+<td class="px-6 py-5">77.4K</td>
+<td class="px-6 py-5 text-right">88.2</td>
+</tr>
+<tr>
+<td class="px-6 py-5 text-primary/40">04</td>
+<td class="px-6 py-5">VECTOR_X</td>
+<td class="px-6 py-5">115</td>
+<td class="px-6 py-5">BRUTE_FORCE</td>
+<td class="px-6 py-5">$5.9K</td>
+<td class="px-6 py-5">62.0K</td>
+<td class="px-6 py-5 text-right">75.0</td>
+</tr>
+<tr>
+<td class="px-6 py-5 text-primary/40">05</td>
+<td class="px-6 py-5">DELTA_CORE</td>
+<td class="px-6 py-5">102</td>
+<td class="px-6 py-5">STOCHASTIC</td>
+<td class="px-6 py-5">$4.2K</td>
+<td class="px-6 py-5">51.9K</td>
+<td class="px-6 py-5 text-right">64.1</td>
+</tr>
+<tr>
+<td class="px-6 py-5 text-primary/40">06</td>
+<td class="px-6 py-5">VOID_RUNNER</td>
+<td class="px-6 py-5">98</td>
+<td class="px-6 py-5">RECURSIVE</td>
+<td class="px-6 py-5">$7.1K</td>
+<td class="px-6 py-5">44.2K</td>
+<td class="px-6 py-5 text-right">51.3</td>
+</tr>
+<!-- Danger Row -->
+<tr class="bg-danger/10 border-l-[3px] border-l-danger">
+<td class="px-6 py-5 text-danger font-bold italic">07</td>
+<td class="px-6 py-5 text-danger font-medium">OMEGA_POINT</td>
+<td class="px-6 py-5 text-danger/80">45</td>
+<td class="px-6 py-5 text-danger/80">CORRUPT_PKT</td>
+<td class="px-6 py-5 text-danger/80">$12.5K</td>
+<td class="px-6 py-5 text-danger/80">12.1K</td>
+<td class="px-6 py-5 text-right text-danger font-bold">18.4</td>
+</tr>
+<!-- Eliminated Row -->
+<tr class="bg-danger/20 border-l-[3px] border-l-danger">
+<td class="px-6 py-5 text-danger font-black italic">08</td>
+<td class="px-6 py-5 text-danger font-bold uppercase tracking-tighter">ELIMINATED: THETA_CORE</td>
+<td class="px-6 py-5 text-danger/60">12</td>
+<td class="px-6 py-5 text-danger/60">FATAL_ERR</td>
+<td class="px-6 py-5 text-danger/60">$45.0K</td>
+<td class="px-6 py-5 text-danger/60">2.4K</td>
+<td class="px-6 py-5 text-right text-danger font-black">04.2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Danger Zone Section -->
+<section class="mt-16">
+<div class="flex items-center gap-4 mb-8">
+<span class="material-symbols-outlined text-danger text-3xl">warning</span>
+<h2 class="font-accent text-4xl text-white uppercase tracking-wider">Danger Zone</h2>
+<div class="flex-1 h-px bg-danger/30"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
+<!-- Agent Vote Bar 1 -->
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-end uppercase font-bold tracking-widest text-xs">
+<span class="text-slate-400">Agent: <span class="text-white">VOID_RUNNER</span></span>
+<span class="text-primary">45% VOTE TO SAVE</span>
+</div>
+<div class="h-6 border border-primary/20 bg-primary/5 relative">
+<div class="h-full bg-primary" style="width: 45%;"></div>
+<div class="absolute inset-0 flex items-center px-2 pointer-events-none">
+<div class="w-full h-[1px] bg-white/20"></div>
+</div>
+</div>
+</div>
+<!-- Agent Vote Bar 2 -->
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-end uppercase font-bold tracking-widest text-xs">
+<span class="text-slate-400">Agent: <span class="text-white">OMEGA_POINT</span></span>
+<span class="text-primary">12% VOTE TO SAVE</span>
+</div>
+<div class="h-6 border border-primary/20 bg-primary/5 relative">
+<div class="h-full bg-primary" style="width: 12%;"></div>
+<div class="absolute inset-0 flex items-center px-2 pointer-events-none">
+<div class="w-full h-[1px] bg-white/20"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="flex justify-center mt-12">
+<button class="group relative px-12 py-5 bg-primary text-background-dark font-black text-xl tracking-[0.2em] uppercase border-2 border-primary hover:bg-transparent hover:text-primary transition-all duration-300">
+                        [ 🛡 DEPLOY SAVE TOKEN ]
+                        <!-- Glitch squares decor -->
+<div class="absolute -top-1 -left-1 w-2 h-2 bg-primary group-hover:bg-white"></div>
+<div class="absolute -bottom-1 -right-1 w-2 h-2 bg-primary group-hover:bg-white"></div>
+</button>
+</div>
+</section>
+</main>
+<!-- Sidebar / Visual Fluff -->
+<div class="fixed left-0 top-1/2 -translate-y-1/2 flex flex-col gap-10 px-4 opacity-30 select-none">
+<p class="rotate-90 origin-left text-[10px] uppercase tracking-[1em] whitespace-nowrap text-primary">SYSTEM_STATUS: CRITICAL</p>
+</div>
+<div class="fixed right-0 top-1/2 -translate-y-1/2 flex flex-col gap-10 px-4 opacity-30 select-none">
+<p class="-rotate-90 origin-right text-[10px] uppercase tracking-[1em] whitespace-nowrap text-primary">ROUND_01_SEQ: 884-221</p>
+</div>
+</div>
+</body></html>
